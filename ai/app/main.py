@@ -109,6 +109,20 @@ def _extract_section(text: str, marker: str) -> str:
     return rest[: next_marker.start()].strip() if next_marker else rest
 
 
+def _debt_items(block: str) -> list[str]:
+    """One string per debt: its title line and the indented line under it."""
+    return [item.strip() for item in re.split(r"(?m)^(?=- )", block) if item.strip()]
+
+
+def _advertised_rate(item: str) -> float:
+    found = re.search(r"lãi ([\d.]+)%", item)
+    return float(found.group(1)) if found else 0.0
+
+
+def _numbered(items: list[str]) -> str:
+    return "\n".join(f"{index}. {item[2:]}" for index, item in enumerate(items, 1))
+
+
 def _demo_fallback(body: ChatIn) -> str:
     """Deterministic fallback when no external LLM key is configured.
 
@@ -145,35 +159,40 @@ def _demo_fallback(body: ChatIn) -> str:
 
     profile = _extract_section(combined, "[USER_PROFILE]")
     debts_block = _extract_section(combined, "[USER_DEBTS]")
+    debts = _debt_items(debts_block)
+    owed = [item for item in debts if "Đã tất toán" not in item]
 
     if any(kw in norm for kw in ("ho so", "cccd", "email", "sdt", "so dien thoai", "thong tin ca nhan", "pii")):
         if profile:
             return (
-                "Dưới đây là tóm tắt hồ sơ tài chính hiện tại của bạn:\n"
-                f"{profile}\n\n"
-                "Nếu cần điều chỉnh số tiền trả thêm hàng tháng, bạn có thể nói mình tính thử ngay."
+                f"### Hồ sơ của bạn\n\n{profile}\n\n"
+                f"### Các khoản nợ\n\n{debts_block}\n\n"
+                "> Muốn đổi số tiền trả thêm mỗi tháng, bạn vào **Cài đặt** hoặc **Kế hoạch trả nợ**."
             )
 
     if any(kw in norm for kw in ("lai", "ton nhat", "cao nhat", "uu tien")):
-        if debts_block:
+        if owed:
+            ranked = sorted(owed, key=_advertised_rate, reverse=True)
             return (
-                "Dựa trên danh sách khoản nợ hiện tại của bạn, nên ưu tiên dồn phần trả thêm vào khoản có **lãi suất thực cao nhất** trước (phương pháp Avalanche) để giảm tổng tiền lãi:\n"
-                f"{debts_block}\n\n"
-                "Trả đúng tối thiểu cho tất cả các khoản để tránh phí phạt, sau đó dồn tiền dư vào khoản lãi cao nhất."
+                "Nên dồn phần trả thêm vào khoản có **lãi cao nhất** trước (phương pháp Avalanche) để giảm tổng tiền lãi.\n\n"
+                f"### Xếp theo lãi công bố\n\n{_numbered(ranked)}\n\n"
+                "> Khoản ghi **lãi phẳng** thực tế đắt hơn con số công bố. Các khoản còn lại vẫn trả đủ mức tối thiểu để tránh phí phạt."
             )
 
     if any(kw in norm for kw in ("tra them", "ke hoach", "bao lau", "het no", "tong no")):
-        if debts_block:
+        if owed:
             return (
-                "Tổng quan các khoản nợ đang theo dõi của bạn:\n"
-                f"{debts_block}\n\n"
-                "Mỗi khi tăng thêm 1–2 triệu/tháng vào khoản lãi cao nhất, thời gian tất toán rút ngắn rõ rệt và bạn tiết kiệm được nhiều tháng tiền lãi."
+                f"Bạn đang theo dõi **{len(owed)} khoản** còn dư nợ.\n\n"
+                f"### Các khoản đang trả\n\n{_numbered(owed)}\n\n"
+                "> Trả thêm vào khoản lãi cao nhất thì hết nợ sớm hơn. Ngày cụ thể xem ở trang **Kế hoạch trả nợ**."
             )
 
-    summary = f"\n\nSố liệu hiện tại của bạn:\n{debts_block}" if debts_block else ""
+    summary = f"\n\n### Số liệu hiện tại của bạn\n\n{debts_block}" if debts_block else ""
     return (
-        "Mình là trợ lý tài chính FinSight. Bạn có thể hỏi về **khoản nợ tốn lãi nhất**, **kế hoạch trả thêm mỗi tháng**, "
-        "hoặc **tóm tắt hồ sơ nợ hiện tại**."
+        "Mình là trợ lý tài chính FinSight. Bạn có thể hỏi mình về:\n\n"
+        "- **Khoản nợ tốn lãi nhất**\n"
+        "- **Kế hoạch trả thêm** mỗi tháng\n"
+        "- **Tóm tắt hồ sơ** và các khoản nợ"
         f"{summary}"
     )
 
