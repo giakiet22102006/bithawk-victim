@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import InView from './ui/InView';
 
 export interface Column {
   /** Solid lower part, 0-1 of the field height. */
@@ -16,16 +16,18 @@ interface ColumnFieldProps {
 /** The site's signature motif: one column per month of a debt. Decorative, so describe the data in text nearby. */
 export default function ColumnField({ columns, baseClassName, className }: ColumnFieldProps) {
   return (
-    <div aria-hidden className={cn('flex gap-px sm:gap-[3px]', className)}>
-      {columns.map(({ base, cost = 0 }, index) => (
-        <div
-          key={index}
-          className="relative flex-1 *:absolute *:inset-0 *:origin-bottom *:transition-transform *:duration-200"
-        >
-          {cost > 0 && <div className="bg-cost" style={{ transform: `scaleY(${base + cost})` }} />}
-          <div className={baseClassName} style={{ transform: `scaleY(${base})` }} />
-        </div>
-      ))}
-    </div>
+    <InView aria-hidden threshold={0.3} className={className}>
+      <div className="wipe-x flex h-full gap-px sm:gap-[3px]">
+        {columns.map(({ base, cost = 0 }, index) => (
+          <div
+            key={index}
+            className="relative flex-1 *:absolute *:inset-0 *:origin-bottom *:transition-transform *:duration-200"
+          >
+            {cost > 0 && <div className="bg-cost" style={{ transform: `scaleY(${base + cost})` }} />}
+            <div className={baseClassName} style={{ transform: `scaleY(${base})` }} />
+          </div>
+        ))}
+      </div>
+    </InView>
   );
 }
