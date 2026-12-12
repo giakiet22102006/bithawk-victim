@@ -1,0 +1,70 @@
+import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { NAV_LINKS, PATHS } from '@/constants/site';
+import Logo from './Logo';
+import ButtonLink from './ui/ButtonLink';
+import Container from './ui/Container';
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  return (
+    <header
+      className="border-line bg-canvas sticky top-0 z-20 border-b"
+      onKeyDown={(event) => event.key === 'Escape' && close()}
+    >
+      <Container className="flex h-18 items-center justify-between gap-6">
+        <Logo />
+        <nav aria-label="Điều hướng chính" className="hidden gap-8 lg:flex">
+          {NAV_LINKS.map(({ label, href }) => (
+            <Link
+              key={href}
+              to={href}
+              className="hover:text-ink py-2.5 text-[0.9375rem] transition-colors duration-200"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden gap-3 lg:flex">
+          <ButtonLink to={PATHS.login} variant="secondary">
+            Đăng nhập
+          </ButtonLink>
+          <ButtonLink to={PATHS.register}>Tạo tài khoản</ButtonLink>
+        </div>
+        <button
+          type="button"
+          className="text-ink -mr-2.5 grid size-11 cursor-pointer place-items-center lg:hidden"
+          aria-label={open ? 'Đóng menu' : 'Mở menu'}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </Container>
+
+      <div id="mobile-menu" hidden={!open} className="border-line bg-canvas absolute inset-x-0 border-y lg:hidden">
+        <Container className="py-4">
+          <nav aria-label="Điều hướng trên di động" className="flex flex-col">
+            {NAV_LINKS.map(({ label, href }) => (
+              <Link key={href} to={href} className="text-ink py-3" onClick={close}>
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <ButtonLink to={PATHS.login} variant="secondary" onClick={close}>
+              Đăng nhập
+            </ButtonLink>
+            <ButtonLink to={PATHS.register} onClick={close}>
+              Tạo tài khoản
+            </ButtonLink>
+          </div>
+        </Container>
+      </div>
+    </header>
+  );
+}
