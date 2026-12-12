@@ -1,1 +1,61 @@
-@import "tailwindcss";
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+
+  /* Text */
+  --color-ink: #0c1a30;
+  --color-body: #47566b;
+
+  /* Surfaces and rules */
+  --color-canvas: #ffffff;
+  --color-surface: #f5f7fa;
+  --color-line: #dde3ec;
+
+  /* The single accent: actions, selection, the emphasized data series */
+  --color-accent: #1d4fd7;
+  --color-accent-strong: #173fb0;
+  --color-accent-soft: #edf2fe;
+
+  /* De-emphasized data series */
+  --color-mark-muted: #7c8aa0;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-canvas text-body font-sans text-base leading-relaxed antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink font-semibold text-balance;
+  }
+
+  :focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
