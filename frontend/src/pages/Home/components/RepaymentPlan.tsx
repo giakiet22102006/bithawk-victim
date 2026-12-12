@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import Container from '@/components/ui/Container';
 import RangeField from '@/components/ui/RangeField';
-import Section from '@/components/ui/Section';
+import SectionTitle from '@/components/ui/SectionTitle';
 import { SAMPLE_DEBTS } from '@/constants/sampleFinance';
 import { cn } from '@/lib/utils';
 import { simulateRepayment } from '@/utils/finance';
@@ -8,12 +9,8 @@ import { formatMillions, formatMonths } from '@/utils/format';
 import BalanceChart from './BalanceChart';
 
 const STRATEGIES = [
-  {
-    id: 'avalanche',
-    label: 'Ưu tiên lãi cao',
-    hint: 'Avalanche: dồn tiền vào khoản có lãi cao nhất, tổng lãi thấp nhất.',
-  },
-  { id: 'snowball', label: 'Ưu tiên khoản nhỏ', hint: 'Snowball: tất toán khoản nhỏ nhất trước, sớm thấy kết quả.' },
+  { id: 'avalanche', label: 'Ưu tiên lãi cao', hint: 'Dồn tiền vào khoản có lãi cao nhất, tổng lãi thấp nhất.' },
+  { id: 'snowball', label: 'Ưu tiên khoản nhỏ', hint: 'Tất toán khoản nhỏ nhất trước, sớm thấy kết quả.' },
 ] as const;
 
 export default function RepaymentPlan() {
@@ -26,59 +23,62 @@ export default function RepaymentPlan() {
   const rows = [{ ...minimum, id: 'minimum', label: 'Chỉ trả tối thiểu' }, ...plans];
 
   return (
-    <Section
-      id="ke-hoach-tra-no"
-      className="bg-surface border-line border-y"
-      title="So sánh kế hoạch trả nợ trước khi chọn"
-      description={`Ví dụ với ba khoản nợ, tổng ${formatMillions(minimum.balances[0])}. Thay đổi số tiền trả thêm để xem thời gian và tiền lãi thay đổi ra sao.`}
-    >
-      <div className="border-line bg-canvas rounded-panel border">
-        <div className="border-line grid gap-x-12 gap-y-6 border-b p-5 sm:p-8 md:grid-cols-2">
+    <section id="ke-hoach-tra-no" data-tone="night" aria-labelledby="ke-hoach-tra-no-title" className="py-20 sm:py-28">
+      <Container>
+        <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_auto]">
           <div>
-            <div
-              role="group"
-              aria-label="Chiến lược trả nợ"
-              className="border-line rounded-control grid grid-cols-2 border p-1"
-            >
-              {STRATEGIES.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={id === strategyId}
-                  onClick={() => setStrategyId(id)}
-                  className={cn(
-                    'min-h-11 cursor-pointer rounded-[4px] px-2 text-sm font-medium transition-colors duration-200',
-                    id === strategyId ? 'bg-accent text-white' : 'hover:text-ink',
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-sm">{selected.hint}</p>
+            <SectionTitle id="ke-hoach-tra-no-title" className="max-w-2xl">
+              Trả thêm một chút, bớt đi nhiều tháng nợ
+            </SectionTitle>
+            <p className="mt-5 max-w-xl text-lg">
+              Ba khoản nợ tổng {formatMillions(minimum.balances[0])}. Thay đổi số tiền trả thêm để xem kết quả khác đi
+              thế nào.
+            </p>
           </div>
-          <RangeField
-            label="Trả thêm mỗi tháng"
-            min={0}
-            max={5_000_000}
-            step={250_000}
-            value={extra}
-            format={(value) => (value === 0 ? 'Không trả thêm' : formatMillions(value))}
-            onChange={setExtra}
-          />
+          <p className="lg:text-right">
+            <span className="block">Tiền lãi bớt được</span>
+            <span className="text-ink type-display block text-6xl leading-tight whitespace-nowrap tabular-nums sm:text-8xl sm:leading-[1.15]">
+              {formatMillions(minimum.totalInterest - selected.totalInterest)}
+            </span>
+          </p>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_24rem]">
-          <div className="border-line border-b p-5 sm:p-8 lg:border-r lg:border-b-0">
-            <BalanceChart
-              title="Dư nợ còn lại theo tháng"
-              baseline={{ label: 'Chỉ trả tối thiểu', values: minimum.balances }}
-              highlight={{ label: selected.label, values: selected.balances }}
+        <div className="mt-12 grid gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-[21rem_1fr]">
+          <div className="flex flex-col gap-8">
+            <div>
+              <div
+                role="group"
+                aria-label="Cách trả nợ"
+                className="border-line rounded-control grid grid-cols-2 gap-1 border p-1"
+              >
+                {STRATEGIES.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={id === strategyId}
+                    onClick={() => setStrategyId(id)}
+                    className={cn(
+                      'min-h-11 cursor-pointer rounded-[2px] px-2 text-sm font-medium transition-colors duration-200',
+                      id === strategyId ? 'bg-action text-on-action' : 'hover:text-ink',
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-sm">{selected.hint}</p>
+            </div>
+            <RangeField
+              label="Trả thêm mỗi tháng"
+              min={0}
+              max={5_000_000}
+              step={500_000}
+              value={extra}
+              format={(value) => (value === 0 ? 'Không trả thêm' : formatMillions(value))}
+              onChange={setExtra}
             />
-          </div>
-          <div className="p-5 sm:p-8">
             <table className="w-full text-left text-sm">
-              <caption className="text-ink mb-3 text-left text-base font-semibold">Kết quả</caption>
+              <caption className="sr-only">So sánh thời gian hết nợ và tổng tiền lãi</caption>
               <thead>
                 <tr className="border-line border-b">
                   <th className="py-2 font-normal">Kế hoạch</th>
@@ -101,13 +101,15 @@ export default function RepaymentPlan() {
                 ))}
               </tbody>
             </table>
-            <p className="mt-6 text-sm">Tiết kiệm so với chỉ trả tối thiểu</p>
-            <p className="text-ink mt-1 text-3xl font-semibold tracking-tight">
-              {formatMillions(minimum.totalInterest - selected.totalInterest)}
-            </p>
           </div>
+
+          <BalanceChart
+            title="Dư nợ còn lại theo tháng"
+            baseline={{ label: 'Chỉ trả tối thiểu', values: minimum.balances }}
+            highlight={{ label: selected.label, values: selected.balances }}
+          />
         </div>
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }
