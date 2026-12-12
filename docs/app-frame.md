@@ -16,3 +16,4 @@
 - The menu is `components/app/navItems.ts`. On phones and tablets, entries without `isTab` sit under "Thêm".
 - Entries without a page yet open `pages/ComingSoon`.
 - Chi tiêu và ví (`pages/Spending`) has no backend. Income, living costs and wallets are sample data from `utils/spendingMock.ts`, answered by `api-requests/spending.requests.ts`; replace that function when the API exists. Debt payments and what is still due come from the user's real debts.
+- Kế hoạch trả nợ (`pages/Plan`) needs no backend of its own: it runs `utils/plan.ts` over the user's debts, with the same maths as the dashboard. Saving the extra amount uses the existing settings endpoint. "Khoản nhỏ trước" is only a comparison; the dashboard always pays the highest rate first.

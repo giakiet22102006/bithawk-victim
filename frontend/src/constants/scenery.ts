@@ -55,3 +55,16 @@ export const PHONE_WALLPAPER: Scene = {
     { seed: 5, base: 270, peak: 170, gap: 300, lit: '#24479f', shade: '#19357f', fade: '#14295f' },
   ],
 };
+
+/** Behind and in front of the mountain the trail climbs, in a 1440 by 860 scene. */
+export const CLIMB_BACK: Scene & { width: number } = {
+  width: 1440,
+  height: 860,
+  layers: [{ seed: 88, base: 600, peak: 330, gap: 210, lit: '#b9cdf8', shade: '#9db8f2', fade: '#eef3fe' }],
+};
+
+export const CLIMB_FRONT: Scene & { width: number } = {
+  width: 1440,
+  height: 860,
+  layers: [{ seed: 17, base: 850, peak: 120, gap: 190, lit: '#ffffff', shade: '#dbe5fb', fade: '#ffffff' }],
+};

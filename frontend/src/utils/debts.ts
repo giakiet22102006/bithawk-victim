@@ -32,7 +32,7 @@ export function getDue(debt: UserDebt, today: Date) {
 const getYearlyRate = (debt: UserDebt) => calcDebtRates(debt).decliningBalanceAnnualRate;
 export const getMonthlyInterest = (debt: UserDebt) => (debt.balance * getYearlyRate(debt)) / 1200;
 
-const toPlanDebt = (debt: UserDebt): Debt => ({
+export const toPlanDebt = (debt: UserDebt): Debt => ({
   name: debt.name,
   balance: debt.balance,
   annualRate: getYearlyRate(debt),
