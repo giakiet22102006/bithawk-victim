@@ -16,7 +16,8 @@
     "db:down": "docker compose down",
     "db:push": "npm run db:push --prefix backend",
     "db:seed": "npm run db:seed --prefix backend",
-    "sync-skills": "node scripts/sync-skills.mjs"
+    "sync-skills": "node scripts/sync-skills.mjs",
+    "bithawk": "node scripts/bithawk.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
