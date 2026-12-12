@@ -33,17 +33,26 @@ export interface RateTerms {
   upfrontFeeRate: number;
 }
 
+/** The equal monthly payment of an instalment loan. */
+export function getInstalment({
+  originalAmount,
+  annualRate,
+  isFlatRate,
+  termMonths,
+}: RateTerms & { termMonths: number }) {
+  const nominal = annualRate / 1200;
+  return !isFlatRate && nominal > 0
+    ? (originalAmount * nominal) / (1 - (1 + nominal) ** -termMonths)
+    : originalAmount / termMonths + originalAmount * nominal;
+}
+
 /** What a debt really costs, one hidden cost at a time. Every rate is yearly, in %. */
 export function calcDebtRates({ originalAmount, annualRate, isFlatRate, termMonths, upfrontFeeRate }: RateTerms) {
   let decliningBalanceRate = annualRate;
   let feeAdjustedRate = annualRate;
 
   if (termMonths) {
-    const nominal = annualRate / 1200;
-    const isAnnuity = !isFlatRate && nominal > 0;
-    const payment = isAnnuity
-      ? (originalAmount * nominal) / (1 - (1 + nominal) ** -termMonths)
-      : originalAmount / termMonths + originalAmount * nominal;
+    const payment = getInstalment({ originalAmount, annualRate, isFlatRate, termMonths, upfrontFeeRate });
     if (isFlatRate) decliningBalanceRate = solveMonthlyRate(originalAmount, payment, termMonths) * 1200;
     feeAdjustedRate = upfrontFeeRate
       ? solveMonthlyRate(originalAmount * (1 - upfrontFeeRate / 100), payment, termMonths) * 1200

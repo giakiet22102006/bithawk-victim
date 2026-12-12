@@ -3,13 +3,9 @@ import InView from '@/components/ui/InView';
 import type { LoanCost, LoanOffer } from '@/utils/finance';
 import { formatMillions, formatMonths, formatPercent } from '@/utils/format';
 import { getRateLines } from '@/utils/rateLines';
+import { getTornEdge } from '@/utils/tornEdge';
 
-const TEETH = 24;
-/** Torn lower edge, like a till receipt. */
-const TORN_EDGE = `polygon(0 0, 100% 0, ${Array.from({ length: TEETH + 1 }, (_, index) => {
-  const x = 100 - (index * 100) / TEETH;
-  return `${x}% ${index % 2 === 0 ? 'calc(100% - 12px)' : '100%'}`;
-}).join(', ')})`;
+const TORN_EDGE = getTornEdge(24, 12);
 
 export default function LoanStatement({ offer, cost }: { offer: LoanOffer; cost: LoanCost }) {
   const { advertised, onOriginalAmount, upfrontFee, compounding, effective } = getRateLines(cost);

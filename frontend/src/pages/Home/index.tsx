@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useUser } from '@/hooks/useAuth';
 import { useInView } from '@/hooks/useInView';
 import CallToAction from './components/CallToAction';
@@ -11,6 +11,9 @@ import RepaymentPlan from './components/RepaymentPlan';
 import Solutions from './components/Solutions';
 import TrueCost from './components/TrueCost';
 import WaitingCostDialog from './components/WaitingCostDialog';
+
+/* The assistant loads on its own, after the page. */
+const ChatWidget = lazy(() => import('@/components/chat/ChatWidget'));
 
 const DIALOG_DELAY_MS = 1800;
 
@@ -45,6 +48,9 @@ export default function Home() {
       <Faq />
       <CallToAction />
       {isDialogOpen && <WaitingCostDialog onClose={() => setIsDialogOpen(false)} />}
+      <Suspense>
+        <ChatWidget />
+      </Suspense>
     </>
   );
 }
