@@ -9,9 +9,11 @@ interface TextFieldProps extends ComponentProps<'input'> {
   hint?: ReactNode;
   /** A control inside the right edge of the input. */
   trailing?: ReactNode;
+  /** Unit shown after the value. */
+  suffix?: string;
 }
 
-export default function TextField({ label, error, hint, trailing, className, ...props }: TextFieldProps) {
+export default function TextField({ label, error, hint, trailing, suffix, className, ...props }: TextFieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
   return (
@@ -23,17 +25,25 @@ export default function TextField({ label, error, hint, trailing, className, ...
         <input
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error || hint ? noteId : undefined}
+          aria-describedby={
+            [suffix && `${id}-suffix`, (error || hint) && noteId].filter(Boolean).join(' ') || undefined
+          }
           className={cn(
             'rounded-control text-ink placeholder:text-placeholder short:h-12.5 block h-13.5 w-full border bg-white px-4 text-base transition-[border-color,box-shadow] duration-200 outline-none focus:ring-4',
             error
               ? 'border-danger focus:ring-danger/15'
               : 'focus:border-cobalt focus:ring-cobalt/15 border-field hover:border-[#8ea3d6]',
             trailing && 'pr-14',
+            suffix && 'pr-18',
             className,
           )}
           {...props}
         />
+        {suffix && (
+          <span id={`${id}-suffix`} className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+            {suffix}
+          </span>
+        )}
         {trailing && <div className="absolute inset-y-0 right-1 grid place-items-center">{trailing}</div>}
       </div>
       <div id={noteId} aria-live="polite">

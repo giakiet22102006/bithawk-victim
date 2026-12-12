@@ -13,9 +13,33 @@ Signing in sets the `finsight_session` cookie (30 days, `HttpOnly`, `SameSite=La
 | `GET /auth/me` | | `200 { user }`, `user` is `null` for guests | |
 | `POST /auth/logout` | | `204`, ends this session only | |
 
-- `user` is `{ id, name, email }`. Emails are trimmed and lowercased.
+- `user` is `{ id, name, email, monthlyIncome, extraPayment }`. Emails are trimmed and lowercased.
 - A password needs 8 to 128 characters with at least one letter and one digit. The rule lives in `backend/src/rules/requests/auth.request.ts` and is repeated in `frontend/src/utils/authRules.ts`.
 - Register and login together allow 20 requests a minute per client. Counts are kept in memory, per server process.
+
+## Settings
+
+| Endpoint | Body | Success | Errors |
+|----------|------|---------|--------|
+| `PATCH /users/me` | `monthlyIncome?` (or `null`), `extraPayment?` | `200 { user }` | `400`, `401` |
+
+## Debts
+
+Every endpoint needs a signed-in user (`401` otherwise) and only reaches that user's debts (`404` otherwise). Amounts are whole VND, rates are yearly in %.
+
+| Endpoint | Body | Success | Errors |
+|----------|------|---------|--------|
+| `GET /debts?page&limit` | | `200 { items, page, total }`, oldest first, `limit` up to 100 | `400` |
+| `POST /debts` | debt | `201 { debt }` | `400`, `409` over 100 debts |
+| `PUT /debts/:id` | debt | `200 { debt }` | `400`, `404` |
+| `DELETE /debts/:id` | | `204`, with its payments | `404` |
+| `POST /debts/:id/payments` | `amount?`, `paidOn` (`YYYY-MM-DD`) | `201 { debt }` | `400`, `404`, `409` already cleared, more than owed, or changed meanwhile |
+
+- A debt has `type` (`CREDIT_CARD`, `LOAN`, `PAY_LATER`, `OTHER`), `name`, `lender`, `originalAmount`, `balance`, `annualRate`, `minPayment` and `dueDay`. A `LOAN` also has `termMonths`, `upfrontFeeRate` and `isFlatRate`.
+- Responses add `id`, `createdAt`, the latest 12 `payments` and `payoffAmount`, what clears the debt today.
+- Interest is added when a payment is recorded, once per calendar month. Skipped months count, the month the debt was entered in does not, because a balance copied from a statement already includes it.
+- Leave `amount` out to clear the debt to the last dong.
+- The flat-rate conversion in `backend/src/utils/debtMath.ts` is repeated in `frontend/src/utils/finance.ts` for the live preview.
 
 ## Other
 

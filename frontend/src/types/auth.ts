@@ -2,7 +2,13 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  /** VND per month, null until the user tells us. */
+  monthlyIncome: number | null;
+  /** VND per month on top of all minimum payments. */
+  extraPayment: number;
 }
+
+export type UserSettings = Pick<AuthUser, 'monthlyIncome' | 'extraPayment'>;
 
 export interface LoginValues {
   email: string;

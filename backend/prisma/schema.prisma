@@ -8,13 +8,18 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.VarChar(36)
-  email        String    @unique @db.VarChar(255)
-  name         String    @db.VarChar(255)
-  passwordHash String    @map("password_hash") @db.VarChar(255)
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  sessions     Session[]
+  id            String    @id @default(uuid()) @db.VarChar(36)
+  email         String    @unique @db.VarChar(255)
+  name          String    @db.VarChar(255)
+  passwordHash  String    @map("password_hash") @db.VarChar(255)
+  /// VND per month. Null until the user tells us.
+  monthlyIncome Float?    @map("monthly_income")
+  /// VND the user adds on top of all minimum payments each month.
+  extraPayment  Float     @default(0) @map("extra_payment")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  sessions      Session[]
+  debts         Debt[]
 
   @@map("users")
 }
@@ -31,4 +36,51 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+enum DebtType {
+  CREDIT_CARD
+  LOAN
+  PAY_LATER
+  OTHER
+}
+
+/// Amounts are whole VND, stored as doubles because they can exceed a 32-bit integer.
+model Debt {
+  id             String    @id @default(uuid()) @db.VarChar(36)
+  userId         String    @map("user_id") @db.VarChar(36)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           DebtType
+  name           String    @db.VarChar(100)
+  lender         String    @default("") @db.VarChar(100)
+  originalAmount Float     @map("original_amount")
+  balance        Float
+  /// Advertised yearly rate in %.
+  annualRate     Float     @map("annual_rate")
+  /// True when interest is charged on the original amount for the whole term.
+  isFlatRate     Boolean   @default(false) @map("is_flat_rate")
+  /// Only instalment loans have a term and a fee.
+  termMonths     Int?      @map("term_months")
+  upfrontFeeRate Float     @default(0) @map("upfront_fee_rate")
+  minPayment     Float     @map("min_payment")
+  dueDay         Int       @map("due_day")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  payments       Payment[]
+
+  @@index([userId])
+  @@map("debts")
+}
+
+model Payment {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  debtId    String   @map("debt_id") @db.VarChar(36)
+  debt      Debt     @relation(fields: [debtId], references: [id], onDelete: Cascade)
+  amount    Float
+  paidOn    DateTime @map("paid_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([debtId, paidOn])
+  @@map("payments")
 }

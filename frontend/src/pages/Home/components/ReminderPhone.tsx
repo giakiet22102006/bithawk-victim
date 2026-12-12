@@ -7,7 +7,7 @@ import { NEXT_DUE } from './nextDue';
 /** A lock screen three days before the sample debt is due, cropped by its tile. */
 export default function ReminderPhone() {
   return (
-    <div className="bg-night mx-auto mt-7.5 -mb-46 w-71.5 rounded-[44px] p-2.5 shadow-[0_30px_60px_-20px_rgb(11_20_51/0.6)]">
+    <div className="bg-night mx-auto mt-7.5 -mb-46 w-full max-w-71.5 rounded-[44px] p-2.5 shadow-[0_30px_60px_-20px_rgb(11_20_51/0.6)]">
       <div className="relative h-100 overflow-hidden rounded-[35px] bg-linear-to-b from-[#1a3a94] via-[#6c93e8] to-[#ffe0b5] pt-11.5 text-center text-white">
         <span aria-hidden className="bg-night absolute top-3 left-1/2 h-6 w-21 -translate-x-1/2 rounded-full" />
         <Ridges {...PHONE_WALLPAPER} className="h-50" />

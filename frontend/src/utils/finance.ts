@@ -21,19 +21,57 @@ function solveMonthlyRate(received: number, payment: number, months: number): nu
   return (low + high) / 2;
 }
 
-export function calcLoanCost({ principal, months, flatMonthlyRate, upfrontFeeRate }: LoanOffer) {
-  const monthlyPayment = principal / months + principal * (flatMonthlyRate / 100);
-  const received = principal * (1 - upfrontFeeRate / 100);
-  const monthlyRate = solveMonthlyRate(received, monthlyPayment, months);
+export interface RateTerms {
+  originalAmount: number;
+  /** Advertised yearly rate in %. */
+  annualRate: number;
+  /** True when interest is charged on the original amount for the whole term. */
+  isFlatRate: boolean;
+  /** Null for debts without instalments, such as credit cards. */
+  termMonths: number | null;
+  /** Fee withheld from the payout, in % of the original amount. */
+  upfrontFeeRate: number;
+}
+
+/** What a debt really costs, one hidden cost at a time. Every rate is yearly, in %. */
+export function calcDebtRates({ originalAmount, annualRate, isFlatRate, termMonths, upfrontFeeRate }: RateTerms) {
+  let decliningBalanceRate = annualRate;
+  let feeAdjustedRate = annualRate;
+
+  if (termMonths) {
+    const nominal = annualRate / 1200;
+    const isAnnuity = !isFlatRate && nominal > 0;
+    const payment = isAnnuity
+      ? (originalAmount * nominal) / (1 - (1 + nominal) ** -termMonths)
+      : originalAmount / termMonths + originalAmount * nominal;
+    if (isFlatRate) decliningBalanceRate = solveMonthlyRate(originalAmount, payment, termMonths) * 1200;
+    feeAdjustedRate = upfrontFeeRate
+      ? solveMonthlyRate(originalAmount * (1 - upfrontFeeRate / 100), payment, termMonths) * 1200
+      : decliningBalanceRate;
+  }
 
   return {
-    monthlyPayment,
-    advertisedAnnualRate: flatMonthlyRate * 12,
-    /** Same payments measured on the balance still owed, before counting the upfront fee. */
-    decliningBalanceAnnualRate: solveMonthlyRate(principal, monthlyPayment, months) * 1200,
+    advertisedAnnualRate: annualRate,
+    /** Same payments measured on the balance still owed. This is what each month's interest is based on. */
+    decliningBalanceAnnualRate: decliningBalanceRate,
     /** The above plus the upfront fee, before monthly compounding. */
-    feeAdjustedAnnualRate: monthlyRate * 1200,
-    effectiveAnnualRate: ((1 + monthlyRate) ** 12 - 1) * 100,
+    feeAdjustedAnnualRate: feeAdjustedRate,
+    effectiveAnnualRate: ((1 + feeAdjustedRate / 1200) ** 12 - 1) * 100,
+  };
+}
+
+export type DebtRates = ReturnType<typeof calcDebtRates>;
+
+export function calcLoanCost({ principal, months, flatMonthlyRate, upfrontFeeRate }: LoanOffer) {
+  return {
+    monthlyPayment: principal / months + principal * (flatMonthlyRate / 100),
+    ...calcDebtRates({
+      originalAmount: principal,
+      annualRate: flatMonthlyRate * 12,
+      isFlatRate: true,
+      termMonths: months,
+      upfrontFeeRate,
+    }),
   };
 }
 
@@ -52,7 +90,8 @@ export const calcMonthlyInterest = ({ balance, annualRate }: Debt) => (balance *
 /** `minimum` pays only each debt's minimum and never redirects freed-up money. */
 export type RepaymentStrategy = 'minimum' | 'avalanche' | 'snowball';
 
-const MAX_MONTHS = 600;
+/** Where a plan that never ends stops being simulated. */
+export const MAX_MONTHS = 600;
 
 export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy: RepaymentStrategy) {
   const open = debts.map((debt) => ({ ...debt }));
@@ -60,6 +99,7 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
   const total = () => open.reduce((sum, debt) => sum + debt.balance, 0);
   const balances = [total()];
   const payoffs: { name: string; month: number }[] = [];
+  const unpaid = new Set(open);
   let totalInterest = 0;
 
   while (total() > 1 && balances.length <= MAX_MONTHS) {
@@ -82,9 +122,10 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
         remaining -= payment;
       }
     }
-    for (const { name, balance } of open) {
-      if (balance <= 1 && !payoffs.some((payoff) => payoff.name === name))
-        payoffs.push({ name, month: balances.length });
+    for (const debt of unpaid) {
+      if (debt.balance > 1) continue;
+      payoffs.push({ name: debt.name, month: balances.length });
+      unpaid.delete(debt);
     }
     balances.push(total());
   }

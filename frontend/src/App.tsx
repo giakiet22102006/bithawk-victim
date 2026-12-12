@@ -1,12 +1,18 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { PATHS } from '@/constants/site';
 import { useLoadSession } from '@/hooks/useAuth';
+import AppLayout from '@/layout/AppLayout';
 import AuthLayout from '@/layout/AuthLayout';
 import MainLayout from '@/layout/MainLayout';
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
 import NotFound from '@/pages/NotFound';
 import Register from '@/pages/Register';
+
+/* The signed-in app loads on its own, so visitors of the landing page never download it. */
+const Dashboard = lazy(() => import('@/pages/Dashboard'));
+const Debts = lazy(() => import('@/pages/Debts'));
 
 export default function App() {
   useLoadSession();
@@ -20,6 +26,11 @@ export default function App() {
       <Route element={<AuthLayout />}>
         <Route path={PATHS.login} element={<Login />} />
         <Route path={PATHS.register} element={<Register />} />
+      </Route>
+      <Route element={<AppLayout />}>
+        <Route path={PATHS.dashboard} element={<Dashboard />} />
+        <Route path={PATHS.debts} element={<Debts />} />
+        <Route path={`${PATHS.debts}/:id`} element={<Debts />} />
       </Route>
     </Routes>
   );

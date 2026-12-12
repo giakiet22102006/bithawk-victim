@@ -6,25 +6,27 @@ const tones = {
   warm: 'bg-[#ffeccd] text-[#8a5200]',
   night: 'bg-night text-white',
   glass: 'bg-white/12 text-white',
+  green: 'bg-[#dff3e8] text-success',
+  red: 'bg-[#fdeeec] text-danger',
+};
+
+const sizes = {
+  md: { box: 'size-9.5 rounded-[11px]', icon: 19 },
+  ml: { box: 'size-11 rounded-[13px]', icon: 22 },
+  lg: { box: 'size-13 rounded-[15px]', icon: 25 },
 };
 
 interface IconChipProps {
   icon: LucideIcon;
   tone?: keyof typeof tones;
-  size?: 'md' | 'lg';
+  size?: keyof typeof sizes;
 }
 
 /** Decorative icon on a soft tile. Put the meaning in the text beside it. */
 export default function IconChip({ icon: Icon, tone = 'sky', size = 'md' }: IconChipProps) {
   return (
-    <span
-      className={cn(
-        'grid shrink-0 place-items-center',
-        size === 'md' ? 'size-9.5 rounded-[11px]' : 'size-13 rounded-[15px]',
-        tones[tone],
-      )}
-    >
-      <Icon size={size === 'md' ? 19 : 25} strokeWidth={1.75} aria-hidden />
+    <span className={cn('grid shrink-0 place-items-center', sizes[size].box, tones[tone])}>
+      <Icon size={sizes[size].icon} strokeWidth={1.75} aria-hidden />
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { Circle, CircleCheck, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { registerRequest } from '@/api-requests/auth.requests';
-import AuthAlert from '@/components/auth/AuthAlert';
+import Alert from '@/components/ui/Alert';
 import AuthHeading from '@/components/auth/AuthHeading';
 import Button from '@/components/ui/Button';
 import PasswordField from '@/components/ui/PasswordField';
@@ -27,13 +27,13 @@ export default function Register() {
   );
 
   if (user && phase === 'done') return <Welcome name={user.name} />;
-  if (user && phase === 'editing') return <Navigate to={PATHS.home} replace />;
+  if (user && phase === 'editing') return <Navigate to={PATHS.dashboard} replace />;
 
   return (
     <>
       <AuthHeading title="Tạo tài khoản">Nhập khoản nợ đầu tiên chỉ mất vài phút.</AuthHeading>
       {failure && (
-        <AuthAlert title={failure.message}>
+        <Alert title={failure.message}>
           {failure.status === HTTP_CONFLICT && (
             <p>
               <Link to={PATHS.login} className="font-semibold underline underline-offset-3">
@@ -42,7 +42,7 @@ export default function Register() {
               hoặc dùng email khác.
             </p>
           )}
-        </AuthAlert>
+        </Alert>
       )}
       <form noValidate onSubmit={onSubmit} className="short:mt-5 short:space-y-4 mt-7 space-y-5">
         <TextField {...getFieldProps('name')} label="Họ và tên" autoComplete="name" placeholder="Nguyễn Văn Minh" />

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 const variants = {
   primary: 'bg-action text-on-action hover:bg-action-hover shadow-[0_12px_28px_-12px_rgb(11_20_51/0.6)]',
   secondary: 'border-line text-ink hover:border-ink border',
+  danger: 'bg-danger text-white hover:bg-[#8c1d17]',
 };
 
 export type ButtonVariant = keyof typeof variants;
