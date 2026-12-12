@@ -13,6 +13,11 @@ import Register from '@/pages/Register';
 /* The signed-in app loads on its own, so visitors of the landing page never download it. */
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Debts = lazy(() => import('@/pages/Debts'));
+const Spending = lazy(() => import('@/pages/Spending'));
+const ComingSoon = lazy(() => import('@/pages/ComingSoon'));
+
+/** In the menu, but not built yet. */
+const PLANNED_PATHS = [PATHS.plan, PATHS.investments, PATHS.assistant, PATHS.settings];
 
 export default function App() {
   useLoadSession();
@@ -31,6 +36,10 @@ export default function App() {
         <Route path={PATHS.dashboard} element={<Dashboard />} />
         <Route path={PATHS.debts} element={<Debts />} />
         <Route path={`${PATHS.debts}/:id`} element={<Debts />} />
+        <Route path={PATHS.spending} element={<Spending />} />
+        {PLANNED_PATHS.map((path) => (
+          <Route key={path} path={path} element={<ComingSoon />} />
+        ))}
       </Route>
     </Routes>
   );

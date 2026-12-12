@@ -7,6 +7,11 @@ export const PATHS = {
   register: '/register',
   dashboard: '/dashboard',
   debts: '/debts',
+  plan: '/plan',
+  spending: '/spending',
+  investments: '/investments',
+  assistant: '/assistant',
+  settings: '/settings',
   terms: '/terms',
   privacy: '/privacy',
 } as const;
