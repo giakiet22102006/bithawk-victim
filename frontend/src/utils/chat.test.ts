@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EXAMPLE_LOAN, TOPICS, UNKNOWN_REPLY } from '../constants/chatTopics.ts';
-import type { Conversation, TopicId } from '../types/chat';
+import type { Conversation, GeneralTopicId } from '../types/chat';
 import { buildReply, countWords, groupByAge, matchTopic, takeWords, toPlainText } from './chat.ts';
 import { calcDebtRates } from './finance.ts';
 
 test('every suggested question lands on its own topic', () => {
-  for (const id of Object.keys(TOPICS) as TopicId[]) assert.equal(matchTopic(TOPICS[id].question), id, id);
+  for (const id of Object.keys(TOPICS) as GeneralTopicId[]) assert.equal(matchTopic(TOPICS[id].question), id, id);
 });
 
 test('typed questions find their topic, even in decomposed Vietnamese', () => {

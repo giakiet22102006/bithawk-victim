@@ -1,4 +1,4 @@
-import { formatDay } from './date';
+import { formatDay } from './date.ts';
 import type { getDue } from './debts';
 
 type Due = ReturnType<typeof getDue>;

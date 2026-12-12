@@ -1,7 +1,9 @@
 import { Fragment } from 'react';
 import { cn } from '@/lib/utils';
 import type { Block } from '@/types/chat';
+import ProposalCard, { type ProposalState } from './ProposalCard';
 import RateStatement from './RateStatement';
+import { BarsBlock, FigureBlock, RowsBlock } from './DataBlocks';
 
 /** Runs between `**` are bold. */
 const renderText = (text: string) =>
@@ -15,11 +17,20 @@ const renderText = (text: string) =>
     ),
   );
 
-export default function ReplyBlocks({ blocks }: { blocks: Block[] }) {
+interface ReplyBlocksProps {
+  blocks: Block[];
+  proposal: ProposalState;
+}
+
+export default function ReplyBlocks({ blocks, proposal }: ReplyBlocksProps) {
   return (
     <div className="space-y-2.25">
       {blocks.map((block, index) => {
         if (block.type === 'statement') return <RateStatement key={index} loan={block.loan} />;
+        if (block.type === 'bars') return <BarsBlock key={index} items={block.items} />;
+        if (block.type === 'rows') return <RowsBlock key={index} items={block.items} />;
+        if (block.type === 'figure') return <FigureBlock key={index} title={block.title} note={block.note} />;
+        if (block.type === 'proposal') return <ProposalCard key={index} {...block} {...proposal} />;
         if (block.type === 'text') return <p key={index}>{renderText(block.text)}</p>;
         const List = block.isOrdered ? 'ol' : 'ul';
         return (
