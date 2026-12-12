@@ -1,14 +1,23 @@
-import { useState } from 'react';
-import { chatRequest } from '@/api-requests/chat.requests';
+import CallToAction from './components/CallToAction';
+import Faq from './components/Faq';
+import Hero from './components/Hero';
+import HowItWorks from './components/HowItWorks';
+import KeyFigures from './components/KeyFigures';
+import Principles from './components/Principles';
+import RepaymentPlan from './components/RepaymentPlan';
+import Solutions from './components/Solutions';
 
 export default function Home() {
-  const [reply, setReply] = useState('');
   return (
-    <button
-      className="rounded bg-blue-600 px-4 py-2 text-white"
-      onClick={() => chatRequest('hello').then((r) => setReply(r.reply))}
-    >
-      Test AI {reply}
-    </button>
+    <>
+      <Hero />
+      <KeyFigures />
+      <Solutions />
+      <RepaymentPlan />
+      <HowItWorks />
+      <Principles />
+      <Faq />
+      <CallToAction />
+    </>
   );
 }
