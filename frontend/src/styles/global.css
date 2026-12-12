@@ -9,23 +9,23 @@
   --font-display: 'Archivo Variable', 'Be Vietnam Pro', sans-serif;
 
   /* Palette */
-  --color-night: #081033;
-  --color-night-raised: #111c4a;
-  --color-cobalt: #1f4dff;
-  --color-haze: #8eadff;
-  --color-sky: #b7ccff;
-  --color-ice: #e8eeff;
+  --color-night: #0c1735;
+  --color-night-raised: #16234c;
+  --color-cobalt: #2c54cf;
+  --color-haze: #a4baf0;
+  --color-sky: #d8e3fb;
+  --color-ice: #f0f4fd;
   /* Reserved for one meaning: interest and fees, the money a debt costs you. */
-  --color-cost: #ffb020;
+  --color-cost: #e8a83e;
 
   /* Roles, re-assigned per surface by [data-tone] below */
   --color-canvas: #ffffff;
-  --color-ink: #081033;
+  --color-ink: #0c1735;
   --color-body: #45527d;
   --color-line: #d3dcf5;
-  --color-accent: #1f4dff;
-  --color-action: #1f4dff;
-  --color-action-hover: #0f35d6;
+  --color-accent: #2c54cf;
+  --color-action: #2c54cf;
+  --color-action-hover: #2144ad;
   --color-on-action: #ffffff;
 
   --radius-control: 4px;
@@ -52,30 +52,30 @@
   [data-tone='paper'],
   [data-tone='ice'] {
     --color-canvas: #ffffff;
-    --color-ink: #081033;
+    --color-ink: #0c1735;
     --color-body: #45527d;
     --color-line: #d3dcf5;
-    --color-accent: #1f4dff;
-    --color-action: #1f4dff;
-    --color-action-hover: #0f35d6;
+    --color-accent: #2c54cf;
+    --color-action: #2c54cf;
+    --color-action-hover: #2144ad;
     --color-on-action: #ffffff;
   }
 
   [data-tone='ice'] {
     --color-canvas: var(--color-ice);
-    --color-line: #bccbf5;
+    --color-line: #cdd9f3;
   }
 
   [data-tone='sky'],
   [data-tone='haze'],
   [data-tone='cost'] {
     --color-canvas: var(--color-sky);
-    --color-ink: #081033;
+    --color-ink: #0c1735;
     --color-body: #1f2b58;
-    --color-line: rgb(8 16 51 / 0.2);
-    --color-accent: #081033;
-    --color-action: #081033;
-    --color-action-hover: #1b2a66;
+    --color-line: rgb(12 23 53 / 0.16);
+    --color-accent: #0c1735;
+    --color-action: #0c1735;
+    --color-action-hover: #22315f;
     --color-on-action: #ffffff;
   }
 
@@ -97,7 +97,7 @@
     --color-accent: #ffffff;
     --color-action: #ffffff;
     --color-action-hover: #e3eaff;
-    --color-on-action: #081033;
+    --color-on-action: #0c1735;
   }
 
   [data-tone='night'],
