@@ -1,4 +1,4 @@
-import type { Reply, TopicId } from '@/types/chat';
+import type { GeneralTopicId, Reply } from '@/types/chat';
 import type { RateTerms } from '@/utils/finance';
 import { SITE_NAME } from './site.ts';
 
@@ -22,7 +22,7 @@ interface Topic {
  * The assistant's script, used until an AI server is connected. Keep the claims in step with the home page and the app.
  * Listed in matching order: the first topic whose keywords appear wins.
  */
-export const TOPICS: Record<TopicId, Topic> = {
+export const TOPICS: Record<GeneralTopicId, Topic> = {
   calc: {
     question: 'Tính lãi thật khoản vay của tôi',
     keywords: /^tính|tính (giúp|thử|hộ)/i,

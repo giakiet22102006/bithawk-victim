@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { replyRequest } from '@/api-requests/chat.requests';
-import { TOPICS } from '@/constants/chatTopics';
-import type { BotMessage, ChatMessage, ChatRequest, Conversation, TopicId } from '@/types/chat';
-import { countWords } from '@/utils/chat';
+import type { BotMessage, ChatMessage, ChatRequest, Conversation, Reply, TopicId } from '@/types/chat';
+import { countWords, getQuestion } from '@/utils/chat';
 import { loadChats, saveChats } from '@/utils/chatStorage';
 import type { RateTerms } from '@/utils/finance';
 
@@ -22,8 +21,18 @@ const toPending = (request: ChatRequest): BotMessage => ({
   shown: 0,
 });
 
-/** The visitor's conversations and the answer being written. */
-export function useChat(storageKey: string) {
+interface ChatOptions {
+  /** Where answers come from. */
+  reply?: (request: ChatRequest) => Promise<Reply>;
+  /** Carries out a proposed plan change. Without it, answers never propose one. */
+  onAccept?: (extraPayment: number) => Promise<void>;
+  /** Shown while an answer is on its way. */
+  thinkingLabel?: string;
+}
+
+/** A visitor's conversations and the answer being written. */
+export function useChat(storageKey: string, options: ChatOptions = {}) {
+  const { reply: getReply = replyRequest, onAccept, thinkingLabel = 'Đang nghĩ' } = options;
   const [chats, setChats] = useState(() => loadChats(storageKey));
   const [currentId, setCurrentId] = useState(newId);
   const [removed, setRemoved] = useState<Conversation>();
@@ -55,7 +64,7 @@ export function useChat(storageKey: string) {
     if (writing?.status !== 'pending') return;
     let isCancelled = false;
     const thinking = new Promise((resolve) => setTimeout(resolve, THINKING_MS));
-    Promise.all([replyRequest(writing.request), thinking]).then(
+    Promise.all([getReply(writing.request), thinking]).then(
       ([reply]) => {
         if (isCancelled) return;
         const isInstant = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -66,6 +75,8 @@ export function useChat(storageKey: string) {
     return () => {
       isCancelled = true;
     };
+    /* Only a new question asks again, not a new way of answering it. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [writing]);
 
   useEffect(() => {
@@ -108,7 +119,15 @@ export function useChat(storageKey: string) {
     removed,
     ask,
     stop,
-    askTopic: (topic: TopicId) => ask(TOPICS[topic].question, topic),
+    askTopic: (topic: TopicId) => ask(getQuestion(topic), topic),
+    thinkingLabel,
+    /** Says yes to a proposal: carried out first, so a failure leaves it open. */
+    accept: async (messageId: string, extraPayment: number) => {
+      if (!onAccept) return;
+      await onAccept(extraPayment);
+      patch(messageId, { decision: 'yes' });
+    },
+    decline: (messageId: string) => patch(messageId, { decision: 'no' }),
     calculate: (loan: RateTerms) => {
       if (!writing) setMessages([...messages, toPending({ question: '', loan })]);
     },

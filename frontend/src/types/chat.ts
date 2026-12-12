@@ -1,13 +1,24 @@
 import type { RateTerms } from '@/utils/finance';
 
-export type TopicId = 'rate' | 'order' | 'safe' | 'late' | 'lock' | 'calc';
+/** Topics anyone can ask about, on the home page and in the app. */
+export type GeneralTopicId = 'rate' | 'order' | 'safe' | 'late' | 'lock' | 'calc';
+/** Questions about the signed-in user's own debts. */
+export type AdvisorTopicId = 'cost' | 'date' | 'extra' | 'due' | 'ratio';
+export type TopicId = GeneralTopicId | AdvisorTopicId;
 
 /** Text may mark bold runs with `**`. */
 export type Block =
   | { type: 'text'; text: string }
   | { type: 'list'; isOrdered?: boolean; items: string[] }
   /** The true-rate statement of one loan, amounts in VND. */
-  | { type: 'statement'; loan: RateTerms };
+  | { type: 'statement'; loan: RateTerms }
+  /** Amounts side by side, largest first, in VND. */
+  | { type: 'bars'; items: { label: string; amount: number }[] }
+  | { type: 'rows'; items: { label: string; note: string; amount: number }[] }
+  /** One headline answer. */
+  | { type: 'figure'; title: string; note: string }
+  /** A change to the plan that waits for the user's yes. Amounts in VND a month. */
+  | { type: 'proposal'; from: number; to: number; monthlyTotal: number; incomeShare?: number };
 
 export interface Reply {
   blocks: Block[];
@@ -46,6 +57,8 @@ export interface BotMessage {
   shown: number;
   vote?: 'up' | 'down';
   hasReason?: boolean;
+  /** What the user said to the proposal in this answer. */
+  decision?: 'yes' | 'no';
 }
 
 export type ChatMessage = UserMessage | BotMessage;

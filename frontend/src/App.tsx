@@ -16,10 +16,11 @@ const Debts = lazy(() => import('@/pages/Debts'));
 const Spending = lazy(() => import('@/pages/Spending'));
 const Plan = lazy(() => import('@/pages/Plan'));
 const Investments = lazy(() => import('@/pages/Investments'));
+const Assistant = lazy(() => import('@/pages/Assistant'));
 const ComingSoon = lazy(() => import('@/pages/ComingSoon'));
 
 /** In the menu, but not built yet. */
-const PLANNED_PATHS = [PATHS.assistant, PATHS.settings];
+const PLANNED_PATHS = [PATHS.settings];
 
 export default function App() {
   useLoadSession();
@@ -41,6 +42,7 @@ export default function App() {
         <Route path={PATHS.plan} element={<Plan />} />
         <Route path={PATHS.spending} element={<Spending />} />
         <Route path={PATHS.investments} element={<Investments />} />
+        <Route path={PATHS.assistant} element={<Assistant />} />
         {PLANNED_PATHS.map((path) => (
           <Route key={path} path={path} element={<ComingSoon />} />
         ))}

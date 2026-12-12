@@ -1,11 +1,14 @@
+import { ADVISOR_TOPICS } from '../constants/advisorTopics.ts';
 import { TOPICS, UNKNOWN_REPLY } from '../constants/chatTopics.ts';
-import type { Block, ChatRequest, Conversation, Reply, TopicId } from '../types/chat';
+import type { Block, ChatRequest, Conversation, GeneralTopicId, Reply, TopicId } from '../types/chat';
 import { countDays } from './date.ts';
 import { calcDebtRates, type RateTerms } from './finance.ts';
-import { formatPercent } from './format.ts';
+import { formatAmount, formatPercent } from './format.ts';
 
 export const matchTopic = (question: string) =>
-  (Object.keys(TOPICS) as TopicId[]).find((id) => TOPICS[id].keywords.test(question.normalize('NFC').trim()));
+  (Object.keys(TOPICS) as GeneralTopicId[]).find((id) => TOPICS[id].keywords.test(question.normalize('NFC').trim()));
+
+export const getQuestion = (id: TopicId) => ({ ...TOPICS, ...ADVISOR_TOPICS })[id].question;
 
 const getResultReply = (loan: RateTerms): Reply => ({
   blocks: [
@@ -20,15 +23,15 @@ const getResultReply = (loan: RateTerms): Reply => ({
 
 export function buildReply({ question, topic, loan }: ChatRequest): Reply {
   if (loan) return getResultReply(loan);
-  const id = topic ?? matchTopic(question);
+  const id = topic && topic in TOPICS ? (topic as GeneralTopicId) : matchTopic(question);
   return id ? TOPICS[id].reply : UNKNOWN_REPLY;
 }
 
 const splitWords = (text: string) => text.split(/(?<= )/);
 
-/** A statement appears in one step. */
+/** Figures, tables and cards appear in one step. */
 const countBlockWords = (block: Block) => {
-  if (block.type === 'statement') return 1;
+  if (block.type !== 'text' && block.type !== 'list') return 1;
   const texts = block.type === 'text' ? [block.text] : block.items;
   return texts.reduce((total, text) => total + splitWords(text).length, 0);
 };
@@ -56,18 +59,26 @@ export function takeWords(blocks: Block[], count: number): Block[] {
   return taken;
 }
 
-/** For copying and for the history preview. */
-export const toPlainText = (blocks: Block[]) =>
-  blocks
-    .map((block) => {
-      if (block.type === 'statement') {
-        return `Lãi bạn thực trả mỗi năm: ${formatPercent(calcDebtRates(block.loan).effectiveAnnualRate)}`;
-      }
-      if (block.type === 'text') return block.text;
+const describeBlock = (block: Block) => {
+  switch (block.type) {
+    case 'text':
+      return block.text;
+    case 'list':
       return block.items.map((item, index) => `${block.isOrdered ? `${index + 1}.` : '-'} ${item}`).join('\n');
-    })
-    .join('\n')
-    .replaceAll('**', '');
+    case 'statement':
+      return `Lãi bạn thực trả mỗi năm: ${formatPercent(calcDebtRates(block.loan).effectiveAnnualRate)}`;
+    case 'bars':
+    case 'rows':
+      return block.items.map(({ label, amount }) => `${label}: ${formatAmount(amount)}`).join('\n');
+    case 'figure':
+      return `${block.title}. ${block.note}`;
+    case 'proposal':
+      return `Đề xuất: trả thêm ${formatAmount(block.to)} mỗi tháng thay vì ${formatAmount(block.from)}.`;
+  }
+};
+
+/** For copying and for the history preview. */
+export const toPlainText = (blocks: Block[]) => blocks.map(describeBlock).join('\n').replaceAll('**', '');
 
 /** History sections, newest first. Empty ones are left out. */
 export function groupByAge(conversations: Conversation[], today: Date) {

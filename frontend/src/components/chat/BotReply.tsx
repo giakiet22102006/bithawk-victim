@@ -2,10 +2,9 @@ import { RotateCcw, TriangleAlert } from 'lucide-react';
 import LogoTile from '@/components/LogoTile';
 import StartLink from '@/components/StartLink';
 import Button from '@/components/ui/Button';
-import { TOPICS } from '@/constants/chatTopics';
 import type { Chat } from '@/hooks/useChat';
 import type { BotMessage } from '@/types/chat';
-import { takeWords, toPlainText } from '@/utils/chat';
+import { getQuestion, takeWords, toPlainText } from '@/utils/chat';
 import MessageActions from './MessageActions';
 import RateForm from './RateForm';
 import ReplyBlocks from './ReplyBlocks';
@@ -15,13 +14,13 @@ const CHIP =
   'border-field text-ink hover:border-cobalt hover:bg-ice min-h-9 cursor-pointer rounded-[10px] border px-3.25 py-1.25 text-left text-sm leading-snug font-medium transition-colors duration-200';
 const REASONS = ['Không đúng ý', 'Khó hiểu', 'Thiếu thông tin'];
 
-function Dots() {
+function Dots({ label }: { label: string }) {
   return (
     <p className="flex min-h-8 items-center gap-1.25 text-sm">
       {['', '[animation-delay:150ms]', '[animation-delay:300ms]'].map((delay) => (
         <i key={delay} aria-hidden className={`animate-hop bg-haze size-1.75 rounded-full ${delay}`} />
       ))}
-      <span className="ml-2">Đang nghĩ</span>
+      <span className="ml-2">{label}</span>
     </p>
   );
 }
@@ -39,9 +38,16 @@ function Answer({ message, isLast, chat }: BotReplyProps) {
 
   return (
     <>
-      <ReplyBlocks blocks={blocks} />
+      <ReplyBlocks
+        blocks={blocks}
+        proposal={{
+          decision: message.decision,
+          accept: (extraPayment) => chat.accept(id, extraPayment),
+          decline: () => chat.decline(id),
+        }}
+      />
       {status === 'stopped' && <p className="mt-1.5 text-[0.8438rem] text-[#6b789f]">Bạn đã dừng câu trả lời.</p>}
-      {isComplete && reply?.actions && (
+      {isComplete && reply?.actions && reply.actions.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {reply.actions.map((action) =>
             action === 'start' ? (
@@ -83,7 +89,7 @@ function Answer({ message, isLast, chat }: BotReplyProps) {
         <div className="mt-2.5 flex flex-wrap gap-2">
           {reply.followUps.map((topic) => (
             <button key={topic} type="button" className={CHIP} onClick={() => chat.askTopic(topic)}>
-              {TOPICS[topic].question}
+              {getQuestion(topic)}
             </button>
           ))}
         </div>
@@ -99,7 +105,7 @@ export default function BotReply(props: BotReplyProps) {
       <LogoTile className="mt-0.5 text-[0.875rem]" />
       <div>
         {message.status === 'pending' ? (
-          <Dots />
+          <Dots label={chat.thinkingLabel} />
         ) : message.status === 'error' ? (
           <div
             role="alert"

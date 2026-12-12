@@ -13,9 +13,12 @@ interface ChatComposerProps {
   onStop: () => void;
   isWriting: boolean;
   isOnline: boolean;
+  placeholder?: string;
 }
 
-export default function ChatComposer({ ref, value, onChange, onSend, onStop, isWriting, isOnline }: ChatComposerProps) {
+export default function ChatComposer(props: ChatComposerProps) {
+  const { ref, value, onChange, onSend, onStop, isWriting, isOnline } = props;
+  const placeholder = props.placeholder ?? 'Hỏi về lãi, kỳ hạn, cách trả nợ';
   /* Grows with the text; CSS caps the height. */
   useLayoutEffect(() => {
     const element = ref.current;
@@ -50,7 +53,7 @@ export default function ChatComposer({ ref, value, onChange, onSend, onStop, isW
             value={value}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Hỏi về lãi, kỳ hạn, cách trả nợ"
+            placeholder={placeholder}
             aria-label="Câu hỏi của bạn"
             className="text-ink placeholder:text-placeholder my-2 max-h-27.5 min-w-0 flex-1 resize-none text-base leading-normal outline-none"
           />
