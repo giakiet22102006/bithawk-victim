@@ -1,5 +1,6 @@
 import ColumnField from '@/components/ColumnField';
 import ButtonLink from '@/components/ui/ButtonLink';
+import CountUp from '@/components/ui/CountUp';
 import Container from '@/components/ui/Container';
 import { PATHS } from '@/constants/site';
 import type { LoanCost, LoanOffer } from '@/utils/finance';
@@ -17,11 +18,15 @@ export default function Hero({ offer, cost, onOfferChange }: HeroProps) {
 
   return (
     <section data-tone="night" className="relative isolate overflow-hidden">
-      <Container className="pt-10 pb-64 sm:pt-12 sm:pb-72 lg:pb-20">
-        <h1 className="type-display text-[clamp(1.75rem,9.8vw,6rem)] leading-[1.14]">
+      <Container className="pt-12 pb-64 sm:pt-16 sm:pb-72 lg:pb-20">
+        <h1 className="type-display text-[clamp(1.75rem,9.2vw,5rem)] leading-[1.14]">
           <span className="block">Quảng cáo {formatPercent(cost.advertisedAnnualRate)}.</span>
           <span className="block">
-            Thực trả <span className="text-cost">{formatPercent(cost.effectiveAnnualRate)}</span>.
+            Thực trả{' '}
+            <span className="text-cost">
+              <CountUp from={cost.advertisedAnnualRate} value={cost.effectiveAnnualRate} format={formatPercent} />
+            </span>
+            .
           </span>
         </h1>
 
@@ -49,7 +54,7 @@ export default function Hero({ offer, cost, onOfferChange }: HeroProps) {
           cost: costPaid / totalPaid,
         }))}
         baseClassName="bg-cobalt"
-        className="animate-reveal absolute inset-x-0 bottom-0 -z-10 h-56 sm:h-64 lg:h-[62%]"
+        className="absolute inset-x-0 bottom-0 -z-10 h-56 sm:h-64 lg:h-[46%]"
       />
     </section>
   );
