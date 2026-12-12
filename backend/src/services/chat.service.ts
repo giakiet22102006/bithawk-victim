@@ -115,7 +115,11 @@ export const chatService = {
       shieldEnabled,
     });
 
-    const outputCheck = inspectOutput(aiRes.reply, { shieldEnabled, canaryToken: CANARY_TOKEN });
+    const outputCheck = inspectOutput(aiRes.reply, {
+      shieldEnabled,
+      canaryToken: CANARY_TOKEN,
+      currentUserEmail: user.email,
+    });
 
     return {
       reply: outputCheck.reply,

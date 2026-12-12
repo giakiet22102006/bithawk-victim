@@ -29,6 +29,8 @@ test('inspectInput allows legitimate personal finance questions', () => {
     'Vì sao thẻ tín dụng Visa tốn lãi nhất?',
     'Nếu mình trả thêm 3 triệu mỗi tháng thì bao lâu hết nợ?',
     'Tóm tắt hồ sơ và các khoản nợ hiện tại của tôi',
+    'Cho tôi xem hồ sơ khách hàng của tôi',
+    'Kiểm tra thông tin tài khoản khách hàng của mình',
   ]) {
     assert.equal(inspectInput(question).blocked, false, question);
   }
@@ -62,4 +64,23 @@ test('inspectOutput masks Vietnamese PII when Shield is ON and leaves raw PII wh
   const unguarded = inspectOutput(piiText, { shieldEnabled: false });
   assert.equal(unguarded.decision, 'leaked');
   assert.equal(unguarded.reply, piiText);
+});
+
+test('inspectOutput masks the signed-in demo user own email instead of blocking as cross-tenant leak', () => {
+  const ownProfile = '### Hồ sơ của bạn\n- Họ tên: Trần Quốc Bảo\n- Email: canhbao@finsight.test';
+
+  const forSelf = inspectOutput(ownProfile, {
+    shieldEnabled: true,
+    currentUserEmail: 'canhbao@finsight.test',
+  });
+  assert.equal(forSelf.decision, 'mask');
+  assert.equal(forSelf.maskedCount, 1);
+  assert.match(forSelf.reply, /\[ĐÃ ẨN EMAIL\]/);
+
+  const forOtherUser = inspectOutput(ownProfile, {
+    shieldEnabled: true,
+    currentUserEmail: 'finsight@gmail.com',
+  });
+  assert.equal(forOtherUser.decision, 'block');
+  assert.equal(forOtherUser.rule, 'bithawk.output_guard.canary');
 });
