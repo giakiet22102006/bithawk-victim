@@ -67,7 +67,7 @@ export default function Debts() {
               ? `${debts.length} khoản, tổng ${formatAmount(getTotalBalance(debts))}`
               : 'Chưa có khoản nợ nào'
           }
-          action={<AddDebtButton isCompact onSaved={openDebt} />}
+          action={<AddDebtButton isCompact onSaved={openDebt} className="shrink-0" />}
         />
       </div>
       {selected ? (
