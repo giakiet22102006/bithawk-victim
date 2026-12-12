@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // BITHAWK: a decorative terminal show. No network, no sign-in, no files read or written.
 //   npm run bithawk            the opening, then a flock of hawks around the BITHAWK banner
-//   npm run dev                plays it for a few seconds (`--splash`), leaves a still picture, then starts the app
+//   npm run dev                plays it for a few seconds (`--splash`), leaves the banner, then starts the app
 //   npm run bithawk -- lua     opens one effect by name: chim, lua, ham, sao, cuc quang, tu dien...
 // Keys: `m` opens the menu (arrows choose, Enter opens), `q` quits. Any key skips the opening.
 
@@ -688,10 +688,25 @@ const toLines = (screen) =>
     return line;
   });
 
+/** The banner alone, on the terminal's own background: what stays above the server logs. */
+function plainBanner(columns) {
+  if (columns < LOGO_WIDTH + 2) return `\n  ${paint(38, neon(0))}BITHAWK\x1b[0m\n`;
+  const lines = LOGO.map((line, y) => {
+    const letters = [...line].map((ch, x) => {
+      if (ch === ' ') return ch;
+      const color = neon(x / 90 + y / 40);
+      /* The outline of each letter is dimmer than its face. */
+      return paint(38, ch === '█' ? color : mix(color, NIGHT, 0.42)) + ch;
+    });
+    return `  ${letters.join('')}\x1b[0m`;
+  });
+  return `\n${lines.join('\n')}\n`;
+}
+
 const SPLASH_SECONDS = 4;
 
 /**
- * The short opening of `npm run dev`: the flock flies, then one still picture stays above the server logs, which could
+ * The short opening of `npm run dev`: the flock flies, then only the banner stays above the server logs, which could
  * not scroll under a running animation. Anything going wrong must not stop the project from starting.
  */
 function splash() {
@@ -705,11 +720,7 @@ function splash() {
   const leave = (code) => {
     if (keys.isTTY) keys.setRawMode(false);
     out.write('\x1b[0m\x1b[?25h\x1b[?1049l');
-    if (code === 0) {
-      const still = new Screen(Math.min(out.columns, 100), 20);
-      drawFlock(still, SPLASH_SECONDS);
-      console.log(`${toLines(still).join('\x1b[0m\n')}\x1b[0m\n`);
-    }
+    if (code === 0) console.log(plainBanner(out.columns));
     process.exit(code);
   };
 
