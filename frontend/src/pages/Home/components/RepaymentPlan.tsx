@@ -3,12 +3,13 @@ import CountUp from '@/components/ui/CountUp';
 import Container from '@/components/ui/Container';
 import InView from '@/components/ui/InView';
 import RangeField from '@/components/ui/RangeField';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { SAMPLE_DEBTS } from '@/constants/sampleFinance';
 import { cn } from '@/lib/utils';
 import { simulateRepayment } from '@/utils/finance';
 import { formatMillions, formatMonths } from '@/utils/format';
-import BalanceChart from './BalanceChart';
+import PayoffCalendar from './PayoffCalendar';
 
 const STRATEGIES = [
   { id: 'avalanche', label: 'Ưu tiên lãi cao', hint: 'Dồn tiền vào khoản có lãi cao nhất, tổng lãi thấp nhất.' },
@@ -48,26 +49,7 @@ export default function RepaymentPlan() {
         <div className="mt-12 grid gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-[21rem_1fr]">
           <div className="flex flex-col gap-8">
             <div>
-              <div
-                role="group"
-                aria-label="Cách trả nợ"
-                className="border-line rounded-control grid grid-cols-2 gap-1 border p-1"
-              >
-                {STRATEGIES.map(({ id, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={id === strategyId}
-                    onClick={() => setStrategyId(id)}
-                    className={cn(
-                      'min-h-11 cursor-pointer rounded-[2px] px-2 text-sm font-medium transition-colors duration-200',
-                      id === strategyId ? 'bg-action text-on-action' : 'hover:text-ink',
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl label="Cách trả nợ" options={STRATEGIES} value={strategyId} onChange={setStrategyId} />
               <p className="mt-3 text-sm">{selected.hint}</p>
             </div>
             <RangeField
@@ -105,11 +87,7 @@ export default function RepaymentPlan() {
             </table>
           </div>
 
-          <BalanceChart
-            title="Dư nợ còn lại theo tháng"
-            baseline={{ label: 'Chỉ trả tối thiểu', values: minimum.balances }}
-            highlight={{ label: selected.label, values: selected.balances }}
-          />
+          <PayoffCalendar months={selected.months} baselineMonths={minimum.months} payoffs={selected.payoffs} />
         </div>
       </Container>
     </section>
