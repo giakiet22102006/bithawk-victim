@@ -15,11 +15,7 @@ export default function SegmentedControl<Id extends string>({
   onChange,
 }: SegmentedControlProps<Id>) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="border-line rounded-control grid auto-cols-fr grid-flow-col gap-1 border p-1"
-    >
+    <div role="group" aria-label={label} className="bg-ice rounded-control grid auto-cols-fr grid-flow-col p-1">
       {options.map((option) => (
         <button
           key={option.id}
@@ -27,8 +23,8 @@ export default function SegmentedControl<Id extends string>({
           aria-pressed={option.id === value}
           onClick={() => onChange(option.id)}
           className={cn(
-            'min-h-11 cursor-pointer rounded-[2px] px-1 text-sm font-medium transition-colors duration-200',
-            option.id === value ? 'bg-action text-on-action' : 'hover:text-ink',
+            'min-h-11 cursor-pointer rounded-[9px] px-1 text-sm font-semibold transition-colors duration-200',
+            option.id === value ? 'text-cobalt bg-white shadow-[0_2px_8px_rgb(17_35_90/0.16)]' : 'hover:text-ink',
           )}
         >
           {option.label}

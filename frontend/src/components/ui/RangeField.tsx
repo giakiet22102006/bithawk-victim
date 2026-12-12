@@ -14,7 +14,7 @@ export default function RangeField({ label, value, min, max, step, format, onCha
   const id = useId();
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-4 text-sm">
+      <div className="flex items-baseline justify-between gap-4 text-[0.9375rem]">
         <label htmlFor={id}>{label}</label>
         <output htmlFor={id} className="text-ink font-semibold tabular-nums">
           {format(value)}
