@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { readPreferences } from '@/utils/preferences';
 import { isSplashDue } from '@/utils/splash';
 
 const SHOW_MS = 3300;
@@ -18,7 +19,7 @@ const read = (key: string) => {
 export function useSplash(userId: string) {
   const key = `finsight_splash:${userId}`;
   const [phase, setPhase] = useState<'shown' | 'leaving' | 'gone'>(() =>
-    isSplashDue(read(key), Date.now()) ? 'shown' : 'gone',
+    readPreferences().isSplashOn && isSplashDue(read(key), Date.now()) ? 'shown' : 'gone',
   );
 
   useEffect(() => {
