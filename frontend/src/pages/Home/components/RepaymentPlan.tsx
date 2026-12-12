@@ -7,6 +7,7 @@ import RangeField from '@/components/ui/RangeField';
 import SectionTitle from '@/components/ui/SectionTitle';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import { SAMPLE_DEBTS, SAMPLE_EXTRA, SAMPLE_MINIMUM_PLAN } from '@/constants/sampleFinance';
+import { formatMonth } from '@/utils/date';
 import { simulateRepayment } from '@/utils/finance';
 import { formatMillions, formatMonths } from '@/utils/format';
 import PayoffTrail from './PayoffTrail';
@@ -15,13 +16,6 @@ const STRATEGIES = [
   { id: 'avalanche', label: 'Ưu tiên lãi cao' },
   { id: 'snowball', label: 'Ưu tiên khoản nhỏ' },
 ] as const;
-
-/** "8/2028" for the calendar month `months` from now. */
-function formatMonthFromNow(months: number) {
-  const now = new Date();
-  const date = new Date(now.getFullYear(), now.getMonth() + months);
-  return `${date.getMonth() + 1}/${date.getFullYear()}`;
-}
 
 export default function RepaymentPlan() {
   const [strategy, setStrategy] = useState<(typeof STRATEGIES)[number]['id']>('avalanche');
@@ -59,7 +53,7 @@ export default function RepaymentPlan() {
                   <span className="text-ink type-display block text-[1.7rem] leading-tight sm:text-[2.15rem]">
                     <CountUp value={plan.months} format={formatMonths} />
                   </span>
-                  vào tháng {formatMonthFromNow(plan.months)}
+                  vào tháng {formatMonth(plan.months)}
                 </dd>
               </div>
               <div>
