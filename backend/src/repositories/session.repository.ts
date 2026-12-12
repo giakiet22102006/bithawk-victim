@@ -1,4 +1,5 @@
 import prisma from '../configs/prisma.js';
+import { publicUserFields } from './user.repository.js';
 
 export const sessionRepository = {
   /** Also clears the user's expired sessions, so the table does not grow forever. */
@@ -11,7 +12,7 @@ export const sessionRepository = {
   async findUser(tokenHash: string) {
     const session = await prisma.session.findUnique({
       where: { tokenHash, expiresAt: { gt: new Date() } },
-      select: { user: { select: { id: true, name: true, email: true } } },
+      select: { user: { select: publicUserFields } },
     });
     return session?.user ?? null;
   },
