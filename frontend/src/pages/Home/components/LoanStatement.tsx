@@ -2,9 +2,7 @@ import CountUp from '@/components/ui/CountUp';
 import InView from '@/components/ui/InView';
 import type { LoanCost, LoanOffer } from '@/utils/finance';
 import { formatMillions, formatMonths, formatPercent } from '@/utils/format';
-
-/** Round before subtracting, so the printed lines always add up to the printed total. */
-const round = (rate: number) => Math.round(rate * 10) / 10;
+import { getRateLines } from '@/utils/rateLines';
 
 const TEETH = 24;
 /** Torn lower edge, like a till receipt. */
@@ -14,27 +12,24 @@ const TORN_EDGE = `polygon(0 0, 100% 0, ${Array.from({ length: TEETH + 1 }, (_, 
 }).join(', ')})`;
 
 export default function LoanStatement({ offer, cost }: { offer: LoanOffer; cost: LoanCost }) {
-  const advertised = round(cost.advertisedAnnualRate);
-  const declining = round(cost.decliningBalanceAnnualRate);
-  const feeAdjusted = round(cost.feeAdjustedAnnualRate);
-  const effective = round(cost.effectiveAnnualRate);
+  const { advertised, onOriginalAmount, upfrontFee, compounding, effective } = getRateLines(cost);
 
   const lines = [
     { title: 'Lãi được quảng cáo', note: 'Lãi mỗi tháng nhân với 12', value: formatPercent(advertised) },
     {
       title: 'Tính trên số vay ban đầu',
       note: 'Gốc giảm dần nhưng tiền lãi không giảm',
-      value: `+ ${formatPercent(declining - advertised)}`,
+      value: `+ ${formatPercent(onOriginalAmount)}`,
     },
     {
       title: 'Phí trừ khi giải ngân',
       note: 'Bạn cầm về ít hơn số phải trả lãi',
-      value: `+ ${formatPercent(feeAdjusted - declining)}`,
+      value: `+ ${formatPercent(upfrontFee)}`,
     },
     {
       title: 'Lãi kép theo tháng',
       note: 'Lãi tháng trước sinh lãi tháng sau',
-      value: `+ ${formatPercent(effective - feeAdjusted)}`,
+      value: `+ ${formatPercent(compounding)}`,
     },
   ];
 

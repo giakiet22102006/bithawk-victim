@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calcLoanCost, simulateRepayment } from './finance.ts';
+import { calcDebtRates, calcLoanCost, simulateRepayment } from './finance.ts';
 
 test('a free loan has no effective rate', () => {
   const cost = calcLoanCost({ principal: 12_000_000, months: 12, flatMonthlyRate: 0, upfrontFeeRate: 0 });
@@ -51,6 +51,32 @@ test('each strategy clears its priority debt first and the last payoff ends the 
   assert.equal(avalanche.payoffs[0].name, 'large, expensive');
   assert.equal(snowball.payoffs[0].name, 'small, cheap');
   assert.equal(avalanche.payoffs.at(-1)?.month, avalanche.months);
+});
+
+test('a fee makes a declining-balance loan cost more than its nominal rate', () => {
+  const loan = { originalAmount: 30_000_000, annualRate: 18, isFlatRate: false, termMonths: 24 };
+  const free = calcDebtRates({ ...loan, upfrontFeeRate: 0 });
+  const withFee = calcDebtRates({ ...loan, upfrontFeeRate: 3 });
+  assert.equal(free.feeAdjustedAnnualRate, 18);
+  assert.equal(withFee.decliningBalanceAnnualRate, 18);
+  assert.ok(withFee.feeAdjustedAnnualRate > 20);
+});
+
+test('a card without a term only compounds its rate', () => {
+  const rates = calcDebtRates({
+    originalAmount: 36_000_000,
+    annualRate: 34,
+    isFlatRate: false,
+    termMonths: null,
+    upfrontFeeRate: 0,
+  });
+  assert.equal(rates.feeAdjustedAnnualRate, 34);
+  assert.ok(Math.abs(rates.effectiveAnnualRate - 39.83) < 0.01);
+});
+
+test('two debts with the same name are both reported as cleared', () => {
+  const twins = [debts[0], { ...debts[0], balance: 4_000_000 }];
+  assert.equal(simulateRepayment(twins, 0, 'avalanche').payoffs.length, 2);
 });
 
 test('a debt whose minimum never covers interest stops at the cap', () => {
