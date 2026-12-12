@@ -1,16 +1,17 @@
 import { BellRing, PiggyBank } from 'lucide-react';
 import Hawk from '@/components/Hawk';
 import Ridges from '@/components/Ridges';
+import StartLink from '@/components/StartLink';
+import Stars from '@/components/Stars';
 import ButtonLink from '@/components/ui/ButtonLink';
 import Container from '@/components/ui/Container';
 import { SAMPLE_EXTRA, SAMPLE_SAVED_INTEREST } from '@/constants/sampleFinance';
 import { DAWN_FAR, DAWN_MIDDLE, NIGHT_FOOTHILLS } from '@/constants/scenery';
-import { PATHS, SITE_NAME } from '@/constants/site';
+import { SITE_NAME } from '@/constants/site';
 import { formatMillions } from '@/utils/format';
 import DashboardPreview from './DashboardPreview';
 import FloatingNote from './FloatingNote';
 import { NEXT_DUE } from './nextDue';
-import Stars from './Stars';
 
 export default function Hero() {
   return (
@@ -33,7 +34,7 @@ export default function Hero() {
           cùng một bộ số liệu.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3.5">
-          <ButtonLink to={PATHS.register}>Tạo tài khoản</ButtonLink>
+          <StartLink />
           <ButtonLink
             to="/#lai-that"
             variant="secondary"

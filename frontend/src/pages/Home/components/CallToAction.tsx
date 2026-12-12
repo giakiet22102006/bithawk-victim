@@ -1,11 +1,10 @@
 import Hawk from '@/components/Hawk';
 import Ridges from '@/components/Ridges';
-import ButtonLink from '@/components/ui/ButtonLink';
+import StartLink from '@/components/StartLink';
 import Container from '@/components/ui/Container';
 import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { DAY_FAR, DAY_FOOTHILLS } from '@/constants/scenery';
-import { PATHS } from '@/constants/site';
 
 export default function CallToAction() {
   return (
@@ -22,7 +21,7 @@ export default function CallToAction() {
         <InView className="rise">
           <SectionTitle className="text-4xl sm:text-6xl xl:text-[4.5rem]">Ngày hết nợ gần hơn bạn nghĩ</SectionTitle>
           <p className="mt-5 mb-9 text-lg text-[#2b3a69]">Nhập khoản nợ đầu tiên để thấy ngày đó trên lịch.</p>
-          <ButtonLink to={PATHS.register}>Tạo tài khoản</ButtonLink>
+          <StartLink />
         </InView>
       </Container>
       <Ridges {...DAY_FOOTHILLS} className="-z-10 min-h-62" />

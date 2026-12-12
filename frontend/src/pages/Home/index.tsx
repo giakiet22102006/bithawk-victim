@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useUser } from '@/hooks/useAuth';
 import { useInView } from '@/hooks/useInView';
 import CallToAction from './components/CallToAction';
 import DebtKinds from './components/DebtKinds';
@@ -18,16 +19,17 @@ let wasDialogShown = false;
 
 export default function Home() {
   const { ref: middleRef, inView: reachedMiddle } = useInView<HTMLDivElement>(0.45);
+  const isGuest = !useUser();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (!reachedMiddle || wasDialogShown) return;
+    if (!reachedMiddle || !isGuest || wasDialogShown) return;
     const timer = setTimeout(() => {
       wasDialogShown = true;
       setIsDialogOpen(true);
     }, DIALOG_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [reachedMiddle]);
+  }, [reachedMiddle, isGuest]);
 
   return (
     <>
