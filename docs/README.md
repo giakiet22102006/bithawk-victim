@@ -8,6 +8,7 @@ Documentation of the finished code. Add a file per topic and link it here.
 | API reference (`/api/v1`) | `api.md` | done |
 | Database schema | `database.md` | done |
 | Home page assistant | `chatbot.md` | done |
+| Signed-in app frame | `app-frame.md` | done |
 | AI service flow | `ai.md` | todo |
 | Run and demo guide | `demo.md` | todo |
 

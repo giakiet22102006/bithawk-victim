@@ -1,46 +1,30 @@
-import { useEffect } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router';
+import { Info } from 'lucide-react';
+import { Link, Navigate, useLocation } from 'react-router';
 import { loginRequest } from '@/api-requests/auth.requests';
 import Alert from '@/components/ui/Alert';
 import AuthHeading from '@/components/auth/AuthHeading';
-import SuccessFlag from '@/components/auth/SuccessFlag';
 import Button from '@/components/ui/Button';
 import PasswordField from '@/components/ui/PasswordField';
 import TextField from '@/components/ui/TextField';
+import { DEMO_ACCOUNT } from '@/constants/demo';
 import { PATHS } from '@/constants/site';
 import { useUser } from '@/hooks/useAuth';
 import { useAuthForm } from '@/hooks/useAuthForm';
 import type { AuthLocationState } from '@/types/auth';
 import { authRules } from '@/utils/authRules';
 
-/** Long enough to see the flag go up. */
-const WELCOME_MS = 1600;
-
 export default function Login() {
   const user = useUser();
-  const navigate = useNavigate();
   const { email } = (useLocation().state as AuthLocationState) ?? {};
   const { phase, failure, onSubmit, getFieldProps } = useAuthForm(
     { email: authRules.email, password: authRules.password },
     loginRequest,
   );
+  /* Someone sent here to sign in to their own account gets an empty password. */
+  const demo = DEMO_ACCOUNT && (!email || email === DEMO_ACCOUNT.email) ? DEMO_ACCOUNT : null;
 
-  useEffect(() => {
-    if (phase !== 'done') return;
-    const timer = setTimeout(() => navigate(PATHS.dashboard, { replace: true }), WELCOME_MS);
-    return () => clearTimeout(timer);
-  }, [phase, navigate]);
-
-  if (phase === 'done') {
-    return (
-      <div role="status">
-        <SuccessFlag />
-        <h1 className="type-display text-[clamp(1.5rem,7.7vw,2.2rem)] leading-tight">Chào mừng bạn trở lại</h1>
-        <p className="mt-2.5 text-[1.0625rem]">Đang mở trang của bạn.</p>
-      </div>
-    );
-  }
-  if (user && phase === 'editing') return <Navigate to={PATHS.dashboard} replace />;
+  /* The app greets with its own splash screen, so go straight there. */
+  if (user) return <Navigate to={PATHS.dashboard} replace />;
 
   return (
     <>
@@ -53,9 +37,14 @@ export default function Login() {
           type="email"
           autoComplete="email"
           placeholder="ban@email.com"
-          defaultValue={email}
+          defaultValue={email ?? demo?.email}
         />
-        <PasswordField {...getFieldProps('password')} label="Mật khẩu" autoComplete="current-password" />
+        <PasswordField
+          {...getFieldProps('password')}
+          label="Mật khẩu"
+          autoComplete="current-password"
+          defaultValue={demo?.password}
+        />
         <Button
           type="submit"
           busyLabel={phase === 'sending' ? 'Đang đăng nhập' : undefined}
@@ -64,6 +53,12 @@ export default function Login() {
           Đăng nhập
         </Button>
       </form>
+      {demo && (
+        <p className="bg-ice mt-3.5 flex gap-2.25 rounded-xl px-3.5 py-2.75 text-sm leading-normal">
+          <Info size={17} aria-hidden className="text-cobalt mt-0.5 shrink-0" />
+          Tài khoản dùng thử đã điền sẵn. Bấm Đăng nhập để xem.
+        </p>
+      )}
       <p className="mt-6 text-center">
         Chưa có tài khoản?{' '}
         <Link to={PATHS.register} className="text-cobalt font-semibold underline-offset-4 hover:underline">

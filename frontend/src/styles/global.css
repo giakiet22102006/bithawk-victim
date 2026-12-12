@@ -48,6 +48,22 @@
   --animate-pop: pop 500ms var(--ease-glide);
   --animate-hop: hop 1s ease-in-out infinite;
 
+  /* Entrances of the signed-in app. Keyframes only say where to come from, so nothing lingers afterwards. */
+  --animate-enter-rise: enter-rise 800ms var(--ease-glide) backwards;
+  --animate-enter-drop: enter-drop 600ms var(--ease-glide) backwards;
+  --animate-enter-slide: enter-slide 600ms var(--ease-glide) backwards;
+  --animate-enter-pop: enter-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-enter-grow: enter-grow 1100ms var(--ease-glide) backwards;
+  --animate-enter-draw: enter-draw 1500ms cubic-bezier(0.45, 0.05, 0.35, 1) backwards;
+  --animate-enter-wipe: enter-wipe 1500ms cubic-bezier(0.45, 0.05, 0.35, 1) backwards;
+  --animate-wiggle: wiggle 900ms ease-in-out;
+
+  /* The splash screen. */
+  --animate-facet: facet 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-letter: letter 700ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-ridge-up: ridge-up 1.3s var(--ease-glide) backwards;
+  --animate-twinkle: twinkle 2.4s ease-in-out infinite alternate;
+
   /* The success flag, in order of appearance. */
   --animate-pop-in: pop-in 600ms var(--ease-glide) both;
   --animate-grow-up: grow-up 400ms 350ms var(--ease-glide) both;
@@ -85,6 +101,81 @@
   @keyframes bob {
     to {
       translate: 0 -0.6rem;
+    }
+  }
+  @keyframes enter-rise {
+    from {
+      opacity: 0;
+      translate: 0 1.4rem;
+      scale: 0.985;
+    }
+  }
+  @keyframes enter-drop {
+    from {
+      translate: 0 -100%;
+    }
+  }
+  @keyframes enter-slide {
+    from {
+      opacity: 0;
+      translate: -1.4rem 0;
+    }
+  }
+  @keyframes enter-pop {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+  }
+  @keyframes enter-grow {
+    from {
+      width: 0;
+    }
+  }
+  @keyframes enter-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes enter-wipe {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+  @keyframes wiggle {
+    20% {
+      rotate: -16deg;
+      scale: 1.15;
+    }
+    45% {
+      rotate: 12deg;
+    }
+    70% {
+      rotate: -6deg;
+    }
+  }
+  @keyframes facet {
+    from {
+      opacity: 0;
+      transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-turn)) scale(0.2);
+    }
+  }
+  @keyframes letter {
+    from {
+      translate: 0 115%;
+    }
+  }
+  @keyframes ridge-up {
+    from {
+      translate: 0 46%;
+    }
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.45;
     }
   }
   @keyframes hop {
@@ -331,4 +422,9 @@
       box-shadow: var(--thumb-ring, 0 0 #0000);
     }
   }
+}
+
+/* Unlayered, so it beats the animation utilities: entrances wait while the splash screen covers the page. */
+[data-covered='true'] * {
+  animation-play-state: paused;
 }

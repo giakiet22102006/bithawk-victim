@@ -1,5 +1,7 @@
 import Hawk from '@/components/Hawk';
 import { RidgeLayers } from '@/components/Ridges';
+import { useCountUp } from '@/hooks/useCountUp';
+import { useIntro } from '@/hooks/useIntro';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Mountain } from './Mountain';
 import { getTrailPoint, TRAIL_PATH } from './trailRoute';
@@ -13,6 +15,8 @@ const MAX_POSITION = 0.95;
 /** Where a newcomer without debts waits. */
 const START_POSITION = 0.3;
 
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
 interface JourneySceneProps {
   /** Share of all debts paid back, 0-1. Null before the first debt is added. */
   progress: number | null;
@@ -24,14 +28,24 @@ export default function JourneyScene({ progress }: JourneySceneProps) {
   const isDone = progress !== null && progress >= 1;
   const position =
     progress === null ? START_POSITION : isDone ? 1 : Math.min(MAX_POSITION, Math.max(MIN_POSITION, progress));
-  const [x, y] = getTrailPoint(position);
+  /* The climb: up the trail on arrival, then onwards with every payment. */
+  const { isCovered } = useIntro();
+  const reached = useCountUp(position, {
+    from: progress === null ? position : MIN_POSITION,
+    delay: 500,
+    duration: 1700,
+    updateDuration: 1000,
+    isWaiting: isCovered,
+    ease: easeInOut,
+  });
+  const [x, y] = getTrailPoint(reached);
 
   return (
     <svg
       aria-hidden
       viewBox={isWide ? '-870 -20 2650 880' : '300 -10 1180 870'}
       preserveAspectRatio="xMidYMax slice"
-      className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-72 w-full min-[54rem]:h-full"
+      className="animate-enter-rise pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-72 w-full [animation-delay:120ms] min-[54rem]:h-full"
     >
       <radialGradient id="journey-glow">
         <stop stopColor="#fff" stopOpacity=".95" />
@@ -84,15 +98,16 @@ export default function JourneyScene({ progress }: JourneySceneProps) {
           strokeWidth="15"
           strokeLinecap="round"
           strokeDasharray="1"
-          strokeDashoffset={1 - position}
-          className="ease-glide transition-[stroke-dashoffset] duration-1000"
+          strokeDashoffset={1 - reached}
         />
       )}
       <g transform="translate(1008 140)">
-        <path d="M0 0V-96" className="stroke-night" strokeWidth="7" strokeLinecap="round" />
-        <path d="M0-98l66 20L0-54Z" className="fill-cost" />
+        <g className="animate-enter-pop [animation-delay:1900ms]">
+          <path d="M0 0V-96" className="stroke-night" strokeWidth="7" strokeLinecap="round" />
+          <path d="M0-98l66 20L0-54Z" className="fill-cost" />
+        </g>
       </g>
-      <g className="ease-glide transition-transform duration-1000" style={{ transform: `translate(${x}px, ${y}px)` }}>
+      <g style={{ transform: `translate(${x}px, ${y}px)` }}>
         <circle r="21" fill="#fff" />
         <circle r="11" className="fill-cobalt" />
         <g className="animate-bob drop-shadow-[0_16px_14px_rgb(11_20_51/0.4)]">

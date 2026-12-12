@@ -4,6 +4,7 @@ import PageHeader from '@/components/app/PageHeader';
 import AddDebtButton from '@/components/debts/AddDebtButton';
 import ButtonLink from '@/components/ui/ButtonLink';
 import Card from '@/components/ui/Card';
+import CountUp from '@/components/ui/CountUp';
 import IconChip from '@/components/ui/IconChip';
 import { PATHS, SITE_NAME } from '@/constants/site';
 import { useUser } from '@/hooks/useAuth';
@@ -78,18 +79,49 @@ function Journey({ debts, extraPayment, income }: { debts: UserDebt[]; extraPaym
       <JourneyBanner progress={progress}>
         <p>{isEndless ? 'Với mức trả hiện tại' : 'Bạn sẽ hết nợ vào'}</p>
         <h2 className="type-display mt-0.75 mb-2 text-[2.6rem] leading-tight tabular-nums max-[23rem]:text-[2.2rem] lg:text-[3.5rem]">
-          {isEndless ? 'Nợ chưa giảm' : `Tháng ${formatMonth(plan.months)}`}
+          {/* The finish date runs forward month by month. */}
+          {isEndless ? (
+            'Nợ chưa giảm'
+          ) : (
+            <CountUp
+              isEager
+              value={plan.months}
+              delay={500}
+              duration={1400}
+              format={(months) => `Tháng ${formatMonth(Math.round(months))}`}
+            />
+          )}
         </h2>
         <p className="mb-5.5">
-          {isEndless
-            ? 'Số tiền trả mỗi tháng chưa đủ tiền lãi. Hãy trả thêm để dư nợ bắt đầu giảm.'
-            : `Còn ${formatMonths(plan.months)}${
-                neverEnds(minimum)
-                  ? ', thay vì không bao giờ hết nếu chỉ trả tối thiểu'
-                  : monthsSaved > 0
-                    ? `, sớm hơn ${formatMonths(monthsSaved)} so với chỉ trả tối thiểu`
-                    : ''
-              }.${progress >= 0.01 ? ` Bạn đã đi được ${formatPercent(Math.round(progress * 100))} chặng đường.` : ''}`}
+          {isEndless ? (
+            'Số tiền trả mỗi tháng chưa đủ tiền lãi. Hãy trả thêm để dư nợ bắt đầu giảm.'
+          ) : (
+            <>
+              Còn <CountUp isEager value={plan.months} delay={500} format={formatMonths} />
+              {neverEnds(minimum) ? (
+                ', thay vì không bao giờ hết nếu chỉ trả tối thiểu'
+              ) : monthsSaved > 0 ? (
+                <>
+                  , sớm hơn <CountUp isEager value={monthsSaved} delay={500} format={formatMonths} /> so với chỉ trả tối
+                  thiểu
+                </>
+              ) : null}
+              .
+              {progress >= 0.01 && (
+                <>
+                  {' '}
+                  Bạn đã đi được{' '}
+                  <CountUp
+                    isEager
+                    value={Math.round(progress * 100)}
+                    delay={500}
+                    format={(percent) => formatPercent(Math.round(percent))}
+                  />{' '}
+                  chặng đường.
+                </>
+              )}
+            </>
+          )}
         </p>
         <ExtraPaymentButton
           debts={debts}
@@ -102,7 +134,7 @@ function Journey({ debts, extraPayment, income }: { debts: UserDebt[]; extraPaym
       <div className="mt-4.5 grid grid-cols-[minmax(0,1fr)] gap-4.5 xl:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]">
         <MonthList items={getMonthItems(debts, extraPayment, today)} />
         {!isEndless && (
-          <Card aria-labelledby="balance-title">
+          <Card aria-labelledby="balance-title" className="animate-enter-rise [animation-delay:760ms]">
             <h2 id="balance-title" className="type-display text-xl leading-tight">
               Dư nợ còn lại
             </h2>
@@ -124,11 +156,13 @@ export default function Dashboard() {
   const isNew = debts.length === 0;
   return (
     <>
-      <PageHeader
-        title={`Chào ${getGivenName(user.name)}`}
-        subtitle={formatLongDay(today)}
-        action={!isNew && <AddDebtButton isCompact />}
-      />
+      <div className="animate-enter-rise [animation-delay:60ms]">
+        <PageHeader
+          title={`Chào ${getGivenName(user.name)}`}
+          subtitle={formatLongDay(today)}
+          action={!isNew && <AddDebtButton isCompact />}
+        />
+      </div>
       {isNew ? (
         <Newcomer />
       ) : debts.every(isCleared) ? (

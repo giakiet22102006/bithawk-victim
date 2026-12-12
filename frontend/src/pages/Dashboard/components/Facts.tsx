@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useDebtActions } from '@/components/debts/useDebtActions';
+import CountUp from '@/components/ui/CountUp';
 import Dialog from '@/components/ui/Dialog';
 import DialogForm from '@/components/ui/DialogForm';
 import ProgressBar from '@/components/ui/ProgressBar';
@@ -45,12 +46,27 @@ function IncomeDialog({ income, onClose }: { income: number | null; onClose: () 
   );
 }
 
-function Fact({ label, value, children }: { label: string; value: string; children: ReactNode }) {
+/* The three figures pop in one after another, then count up. */
+const POP_DELAYS = [620, 730, 840];
+
+interface FactProps {
+  label: string;
+  value: ReactNode;
+  order: 0 | 1 | 2;
+  children: ReactNode;
+}
+
+function Fact({ label, value, order, children }: FactProps) {
   return (
     <div className="px-5.5 py-4.5 lg:px-7 lg:py-5.5">
       <dt>{label}</dt>
       <dd>
-        <p className="text-ink type-display mt-0.5 text-[1.9rem] leading-tight tabular-nums">{value}</p>
+        <p
+          className="text-ink type-display animate-enter-pop mt-0.5 origin-left text-[1.9rem] leading-tight tabular-nums"
+          style={{ animationDelay: `${POP_DELAYS[order]}ms` }}
+        >
+          {value}
+        </p>
         <div className="mt-1 text-[0.9063rem]">{children}</div>
       </dd>
     </div>
@@ -68,17 +84,41 @@ export default function Facts({ debts, income }: { debts: UserDebt[]; income: nu
     <>
       <dl
         data-tone="paper"
-        className="shadow-card divide-line mt-4.5 grid rounded-[22px] max-md:divide-y md:grid-cols-3 md:divide-x"
+        className="shadow-card divide-line animate-enter-rise mt-4.5 grid rounded-[22px] [animation-delay:420ms] max-md:divide-y md:grid-cols-3 md:divide-x"
       >
-        <Fact label="Tổng dư nợ" value={formatAmount(getTotalBalance(debts))}>
+        <Fact
+          order={0}
+          label="Tổng dư nợ"
+          value={<CountUp isEager value={getTotalBalance(debts)} delay={POP_DELAYS[0]} format={formatAmount} />}
+        >
           {active.length} khoản nợ
         </Fact>
-        <Fact label="Tiền lãi tháng này" value={formatAmount(getTotalInterest(debts))}>
+        <Fact
+          order={1}
+          label="Tiền lãi tháng này"
+          value={<CountUp isEager value={getTotalInterest(debts)} delay={POP_DELAYS[1]} format={formatAmount} />}
+        >
           {costliest && active.length > 1 ? `Nhiều nhất ở ${costliest.name}` : 'Nếu dư nợ giữ nguyên'}
         </Fact>
-        <Fact label="Trả nợ trên thu nhập" value={ratio === null ? 'Chưa có' : formatPercent(ratio * 100)}>
+        <Fact
+          order={2}
+          label="Trả nợ trên thu nhập"
+          value={
+            ratio === null ? (
+              'Chưa có'
+            ) : (
+              <CountUp isEager value={ratio * 100} delay={POP_DELAYS[2]} format={formatPercent} />
+            )
+          }
+        >
           {ratio !== null && (
-            <ProgressBar value={ratio} mark={WARNING_RATIO} isOverLimit={isOverLimit} className="mt-2.5 mb-2" />
+            <ProgressBar
+              value={ratio}
+              mark={WARNING_RATIO}
+              isOverLimit={isOverLimit}
+              enterDelay={900}
+              className="mt-2.5 mb-2"
+            />
           )}
           <span className={isOverLimit ? 'text-danger font-semibold' : undefined}>
             {ratio === null

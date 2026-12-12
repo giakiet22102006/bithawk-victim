@@ -20,12 +20,18 @@ interface IconChipProps {
   icon: LucideIcon;
   tone?: keyof typeof tones;
   size?: keyof typeof sizes;
+  /** For entrances. */
+  className?: string;
+  delay?: number;
 }
 
 /** Decorative icon on a soft tile. Put the meaning in the text beside it. */
-export default function IconChip({ icon: Icon, tone = 'sky', size = 'md' }: IconChipProps) {
+export default function IconChip({ icon: Icon, tone = 'sky', size = 'md', className, delay }: IconChipProps) {
   return (
-    <span className={cn('grid shrink-0 place-items-center', sizes[size].box, tones[tone])}>
+    <span
+      className={cn('grid shrink-0 place-items-center', sizes[size].box, tones[tone], className)}
+      style={delay === undefined ? undefined : { animationDelay: `${delay}ms` }}
+    >
       <Icon size={sizes[size].icon} strokeWidth={1.75} aria-hidden />
     </span>
   );

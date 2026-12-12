@@ -16,7 +16,7 @@ import { useToday } from '@/hooks/useToday';
 import type { UserDebt } from '@/types/debt';
 import { formatDate, formatDay, parseDate } from '@/utils/date';
 import { getDue, getProgress, isCleared } from '@/utils/debts';
-import { describeDue, isDueSoon } from '@/utils/dueText';
+import { describeDue, getDueTone } from '@/utils/dueText';
 import { calcDebtRates } from '@/utils/finance';
 import { formatAmount, formatPercent } from '@/utils/format';
 import { getRateLines } from '@/utils/rateLines';
@@ -52,7 +52,7 @@ function DeleteDialog({ debt, onClose }: { debt: UserDebt; onClose: () => void }
 function NextPayment({ debt, plannedAmount }: { debt: UserDebt; plannedAmount: number }) {
   const due = getDue(debt, useToday());
   const isDone = isCleared(debt);
-  const tone = isDone || due.isPaid ? 'green' : due.daysLeft < 0 ? 'red' : isDueSoon(due) ? 'warm' : 'sky';
+  const tone = isDone || due.isPaid ? 'green' : getDueTone(due);
   return (
     <div className="bg-ice mt-4.5 flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-2xl p-4">
       <IconChip icon={isDone || due.isPaid ? Check : CalendarClock} tone={tone} size="ml" />
