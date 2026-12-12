@@ -1,5 +1,6 @@
+import { ArrowUp } from 'lucide-react';
 import { Link } from 'react-router';
-import { NAV_LINKS, SITE_NAME } from '@/constants/site';
+import { FOOTER_GROUPS, SITE_NAME } from '@/constants/site';
 import Logo from './Logo';
 import Container from './ui/Container';
 
@@ -7,25 +8,54 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer data-tone="night" className="py-14 text-sm">
+    <footer data-tone="night" className="pt-16 pb-8 text-[0.9375rem] sm:pt-20">
       <Container>
-        <div className="flex flex-col justify-between gap-8 md:flex-row">
-          <div className="max-w-sm">
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[19rem_1fr]">
+          <div>
             <Logo />
-            <p className="mt-2">Quản lý nợ, chi tiêu và đầu tư cá nhân trên cùng một bộ số liệu.</p>
+            <p className="mt-4 max-w-sm">
+              Giúp bạn biết lãi thật của từng khoản nợ, lập kế hoạch trả hết và quản lý chi tiêu, đầu tư trên cùng một
+              bộ số liệu.
+            </p>
           </div>
-          <nav aria-label="Điều hướng cuối trang" className="grid grid-cols-2 gap-x-12 md:pt-1">
-            {NAV_LINKS.map(({ label, href }) => (
-              <Link key={href} to={href} className="hover:text-ink py-3 transition-colors duration-200">
-                {label}
-              </Link>
+          <nav aria-label="Điều hướng cuối trang" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+            {FOOTER_GROUPS.map(({ title, links }) => (
+              <div key={title}>
+                <h2 className="text-base">{title}</h2>
+                <ul className="mt-2">
+                  {links.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link to={href} className="hover:text-ink inline-block py-2 transition-colors duration-200">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </nav>
         </div>
-        <p className="border-line mt-10 border-t pt-6">
-          © {CURRENT_YEAR} {SITE_NAME}. Nội dung và số liệu minh hoạ trên trang chỉ để tham khảo, không phải lời khuyên
-          đầu tư.
-        </p>
+
+        <div className="border-line mt-14 border-t pt-8 text-sm">
+          <p className="max-w-[90ch]">
+            {SITE_NAME} là công cụ lập kế hoạch tài chính cá nhân. {SITE_NAME} không cho vay, không giữ tiền và không
+            thu hộ nợ. Kết quả tính toán và số liệu minh hoạ chỉ để tham khảo, không thay thế lời khuyên của chuyên gia
+            tài chính.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+            <p>
+              © {CURRENT_YEAR} {SITE_NAME}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.scrollTo(0, 0)}
+              className="hover:text-ink inline-flex min-h-11 cursor-pointer items-center gap-2 transition-colors duration-200"
+            >
+              <ArrowUp size={18} aria-hidden />
+              Lên đầu trang
+            </button>
+          </div>
+        </div>
       </Container>
     </footer>
   );
