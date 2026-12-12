@@ -1,4 +1,5 @@
 import Container from '@/components/ui/Container';
+import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { cn } from '@/lib/utils';
 
@@ -11,7 +12,7 @@ const STEPS = [
       'Khai báo thu nhập, các khoản nợ và chi tiêu chính. Mỗi khoản nợ cần dư nợ, lãi suất, phí và ngày đến hạn.',
   },
   {
-    tone: 'haze',
+    tone: 'sky',
     height: 'lg:min-h-[26.5rem]',
     title: 'Xem tình trạng',
     description: 'BitHawk tính lãi thực, tỷ lệ trả nợ trên thu nhập và chỉ ra khoản nào đang tốn kém nhất.',
@@ -34,20 +35,27 @@ export default function HowItWorks() {
       className="overflow-hidden pt-20 sm:pt-28"
     >
       <Container className="lg:relative">
-        <SectionTitle id="cach-hoat-dong-title" className="max-w-xl lg:absolute lg:max-w-[32rem]">
-          Ba bước để có một kế hoạch rõ ràng
-        </SectionTitle>
-        <ol className="mt-12 grid lg:mt-0 lg:grid-cols-3 lg:items-end">
-          {STEPS.map(({ tone, height, title, description }, index) => (
-            <li key={title} data-tone={tone} className={cn('p-7 sm:p-9', height)}>
-              <span aria-hidden className="type-display text-ink block text-6xl leading-none">
-                {index + 1}
-              </span>
-              <h3 className="type-display mt-6 text-2xl">{title}</h3>
-              <p className="mt-3 max-w-[38ch]">{description}</p>
-            </li>
-          ))}
-        </ol>
+        <InView className="rise max-w-xl lg:absolute lg:max-w-[32rem]">
+          <SectionTitle id="cach-hoat-dong-title">Ba bước để có một kế hoạch rõ ràng</SectionTitle>
+        </InView>
+        <InView threshold={0.25}>
+          <ol className="mt-12 grid lg:mt-0 lg:grid-cols-3 lg:items-end">
+            {STEPS.map(({ tone, height, title, description }, index) => (
+              <li
+                key={title}
+                data-tone={tone}
+                className={cn('wipe-y p-7 sm:p-9', height)}
+                style={{ transitionDelay: `${index * 150}ms` }}
+              >
+                <span aria-hidden className="type-display text-ink block text-6xl leading-none">
+                  {index + 1}
+                </span>
+                <h3 className="type-display mt-6 text-2xl">{title}</h3>
+                <p className="mt-3 max-w-[38ch]">{description}</p>
+              </li>
+            ))}
+          </ol>
+        </InView>
       </Container>
     </section>
   );
