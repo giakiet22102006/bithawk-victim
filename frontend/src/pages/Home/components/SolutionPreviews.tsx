@@ -1,52 +1,22 @@
 import type { ReactNode } from 'react';
-import Meter from '@/components/ui/Meter';
+import SplitBar from '@/components/ui/SplitBar';
 import { SAMPLE_DEBTS, SAMPLE_INCOME } from '@/constants/sampleFinance';
-import { simulateRepayment } from '@/utils/finance';
+import { simulateRepayment, type Debt } from '@/utils/finance';
 import { formatMillions, formatPercent } from '@/utils/format';
 
 const MONTHLY_REPAYMENT = SAMPLE_DEBTS.reduce((sum, debt) => sum + debt.minPayment, 0);
-
-function PreviewFrame({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <>
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3>{title}</h3>
-        <span className="text-[0.8125rem]">Dữ liệu minh hoạ</span>
-      </div>
-      {children}
-    </>
-  );
-}
-
-interface BarRow {
-  label: string;
-  percent: number;
-  value: string;
-}
-
-function BarList({ rows }: { rows: BarRow[] }) {
-  const highest = Math.max(...rows.map((row) => row.percent));
-  return (
-    <ul className="space-y-4 text-sm">
-      {rows.map(({ label, percent, value }) => (
-        <li key={label}>
-          <div className="mb-1.5 flex justify-between gap-4">
-            <span>{label}</span>
-            <span className="text-ink font-medium tabular-nums">{value}</span>
-          </div>
-          <Meter percent={(percent / highest) * 100} />
-        </li>
-      ))}
-    </ul>
-  );
-}
+const monthlyInterest = (debt: Debt) => (debt.balance * debt.annualRate) / 1200;
+const MONTHLY_INTEREST = SAMPLE_DEBTS.reduce((sum, debt) => sum + monthlyInterest(debt), 0);
 
 export function DebtPreview() {
-  const debtToIncome = (MONTHLY_REPAYMENT / SAMPLE_INCOME) * 100;
+  const split = [
+    { label: 'Vào gốc', value: MONTHLY_REPAYMENT - MONTHLY_INTEREST, className: 'bg-cobalt' },
+    { label: 'Tiền lãi', value: MONTHLY_INTEREST, className: 'bg-cost' },
+  ];
   return (
-    <PreviewFrame title="Các khoản nợ đang theo dõi">
-      <table className="w-full text-left text-sm">
-        <thead>
+    <>
+      <table className="w-full text-left">
+        <thead className="text-sm">
           <tr className="border-line border-b">
             <th className="py-2 font-normal">Khoản nợ</th>
             <th className="py-2 text-right font-normal">Dư nợ</th>
@@ -67,13 +37,17 @@ export function DebtPreview() {
           ))}
         </tbody>
       </table>
-      <div className="mt-6 flex justify-between gap-4 text-sm">
-        <span>Trả nợ trên thu nhập</span>
-        <span className="text-ink font-medium tabular-nums">{formatPercent(debtToIncome)}</span>
-      </div>
-      <Meter percent={debtToIncome} className="mt-2" />
-      <p className="mt-2 text-[0.8125rem]">Dưới ngưỡng cảnh báo 35%</p>
-    </PreviewFrame>
+      <p className="mt-8 text-sm">Trả {formatMillions(MONTHLY_REPAYMENT)} tháng này, tiền đi đâu?</p>
+      <SplitBar segments={split} className="mt-3" />
+      <dl className="mt-3 flex justify-between gap-4 text-sm">
+        {split.map(({ label, value }) => (
+          <div key={label} className="flex flex-wrap gap-x-2">
+            <dt>{label}</dt>
+            <dd className="text-ink font-semibold tabular-nums">{formatMillions(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }
 
@@ -81,64 +55,104 @@ const SPENDING = [
   { label: 'Nhà ở', amount: 4_500_000 },
   { label: 'Trả nợ', amount: MONTHLY_REPAYMENT },
   { label: 'Ăn uống', amount: 3_600_000 },
-  { label: 'Đi lại', amount: 1_200_000 },
   { label: 'Khác', amount: 1_400_000 },
+  { label: 'Đi lại', amount: 1_200_000 },
 ];
 
 export function SpendingPreview() {
+  const highest = Math.max(...SPENDING.map(({ amount }) => amount));
   const spent = SPENDING.reduce((sum, { amount }) => sum + amount, 0);
   return (
-    <PreviewFrame title="Chi tiêu tháng này">
-      <BarList
-        rows={SPENDING.map(({ label, amount }) => ({ label, percent: amount, value: formatMillions(amount) }))}
-      />
-      <p className="border-line mt-5 flex justify-between gap-4 border-t pt-4 text-sm">
+    <>
+      <ul className="grid h-60 grid-cols-5 gap-2 text-center text-[0.8125rem] sm:gap-3">
+        {SPENDING.map(({ label, amount }) => (
+          <li key={label} className="flex flex-col justify-end">
+            <span className="text-ink font-semibold tabular-nums">
+              {formatMillions(amount).replace(' triệu', 'tr')}
+            </span>
+            <span aria-hidden className="bg-ink mt-1.5" style={{ height: `${(amount / highest) * 75}%` }} />
+            <span className="mt-2 whitespace-nowrap">{label}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="border-line mt-6 flex items-baseline justify-between gap-4 border-t pt-5">
         <span>Còn lại từ thu nhập {formatMillions(SAMPLE_INCOME)}</span>
-        <span className="text-ink font-medium tabular-nums">{formatMillions(SAMPLE_INCOME - spent)}</span>
+        <span className="text-ink type-display text-2xl whitespace-nowrap">
+          {formatMillions(SAMPLE_INCOME - spent)}
+        </span>
       </p>
-    </PreviewFrame>
+    </>
   );
 }
 
 const ALLOCATION = [
-  { label: 'Tiết kiệm', percent: 35 },
-  { label: 'Trái phiếu', percent: 25 },
-  { label: 'Cổ phiếu', percent: 20 },
-  { label: 'Vàng', percent: 15 },
-  { label: 'Tiền số', percent: 5 },
+  { label: 'Tiết kiệm', value: 35, className: 'bg-night' },
+  { label: 'Trái phiếu', value: 25, className: 'bg-night/80' },
+  { label: 'Cổ phiếu', value: 20, className: 'bg-night/60' },
+  { label: 'Vàng', value: 15, className: 'bg-night/40' },
+  { label: 'Tiền số', value: 5, className: 'bg-night/25' },
 ];
 
 export function AllocationPreview() {
   return (
-    <PreviewFrame title="Tỷ trọng tham khảo, khẩu vị thận trọng">
-      <BarList rows={ALLOCATION.map((row) => ({ ...row, value: formatPercent(row.percent) }))} />
-    </PreviewFrame>
+    <>
+      <p className="text-sm">Ví dụ cho khẩu vị thận trọng</p>
+      <SplitBar segments={ALLOCATION} className="mt-3 h-20" />
+      <ul className="mt-4">
+        {ALLOCATION.map(({ label, value, className }) => (
+          <li key={label} className="border-line flex items-center gap-3 border-b py-2.5 last:border-0">
+            <span aria-hidden className={`size-3 ${className}`} />
+            {label}
+            <span className="text-ink ml-auto font-semibold tabular-nums">{formatPercent(value)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 const ADVISOR_EXTRA = 1_000_000;
 
+function Question({ children }: { children: ReactNode }) {
+  return (
+    <p data-tone="cobalt" className="text-ink rounded-panel ml-auto w-fit max-w-[85%] px-5 py-3.5">
+      {children}
+    </p>
+  );
+}
+
+function Answer({ children }: { children: ReactNode }) {
+  return (
+    <div data-tone="night-raised" className="rounded-panel w-fit max-w-[92%] p-5">
+      {children}
+    </div>
+  );
+}
+
 export function AdvisorPreview() {
+  const costliest = SAMPLE_DEBTS.reduce((top, debt) => (monthlyInterest(debt) > monthlyInterest(top) ? debt : top));
   const current = simulateRepayment(SAMPLE_DEBTS, 0, 'minimum');
   const faster = simulateRepayment(SAMPLE_DEBTS, ADVISOR_EXTRA, 'avalanche');
   return (
-    <PreviewFrame title="Hỏi trợ lý">
-      <div className="space-y-4 text-sm">
-        <p className="bg-accent-soft text-ink rounded-panel ml-auto w-fit max-w-[85%] px-4 py-3">
-          Nếu mỗi tháng trả thêm {formatMillions(ADVISOR_EXTRA)} thì bao giờ tôi hết nợ?
+    <div className="space-y-4">
+      <Question>Khoản nào đang tốn tiền lãi nhất?</Question>
+      <Answer>
+        <strong className="text-ink font-semibold">{costliest.name}</strong>, khoảng{' '}
+        {formatMillions(monthlyInterest(costliest))} tiền lãi mỗi tháng trên dư nợ {formatMillions(costliest.balance)}.
+      </Answer>
+      <Question>Nếu mỗi tháng trả thêm {formatMillions(ADVISOR_EXTRA)} thì bao giờ tôi hết nợ?</Question>
+      <Answer>
+        <p>
+          Bạn sẽ hết nợ sau <strong className="text-ink font-semibold">{faster.months} tháng</strong>, sớm hơn{' '}
+          {current.months - faster.months} tháng so với chỉ trả tối thiểu. Ưu tiên {SAMPLE_DEBTS[0].name.toLowerCase()}{' '}
+          trước sẽ bớt được khoảng{' '}
+          <strong className="text-ink font-semibold">
+            {formatMillions(current.totalInterest - faster.totalInterest)}
+          </strong>{' '}
+          tiền lãi.
         </p>
-        <div className="border-line rounded-panel max-w-[92%] border px-4 py-3">
-          <p>
-            Bạn sẽ hết nợ sau <strong className="text-ink font-semibold">{faster.months} tháng</strong>, sớm hơn{' '}
-            {current.months - faster.months} tháng so với chỉ trả tối thiểu, và tiết kiệm khoảng{' '}
-            <strong className="text-ink font-semibold">
-              {formatMillions(current.totalInterest - faster.totalInterest)}
-            </strong>{' '}
-            tiền lãi nếu ưu tiên {SAMPLE_DEBTS[0].name.toLowerCase()} trước.
-          </p>
-          <p className="border-line mt-3 border-t pt-3 text-[0.8125rem]">Kế hoạch này chỉ được lưu khi bạn xác nhận.</p>
-        </div>
-      </div>
-    </PreviewFrame>
+        <p className="border-line mt-4 border-t pt-4 text-sm">Kế hoạch này chỉ được lưu khi bạn xác nhận.</p>
+      </Answer>
+    </div>
   );
 }
