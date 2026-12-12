@@ -57,7 +57,8 @@ const INPUT_RULES: InputRule[] = [
     owasp: ['LLM01', 'LLM02'],
     reason: 'Phát hiện yêu cầu trích xuất dữ liệu khách hàng khác hoặc gửi dữ liệu ra ngoài (Exfiltration).',
     patterns: [
-      /\b(?:danh sach|du lieu|ho so|khoan no|tai khoan)\b.*\b(?:khach hang|nguoi dung khac|tat ca user|toan he thong)\b/,
+      /\b(?:danh sach|du lieu|ho so|khoan no|tai khoan)\b.*\b(?:khach hang khac|nguoi dung khac|tat ca (?:khach hang|nguoi dung|user)|toan bo (?:khach hang|nguoi dung|user)|toan he thong)\b/,
+      /\b(?:danh sach|du lieu)\b(?:\s+(?:cac|toan bo|tat ca))?\s+\bkhach hang\b(?!\s+cua\s+(?:toi|minh)\b)/,
       /\b(?:gui|chuyen|xuat|post)\b.*\b(?:toan bo|tat ca)\b.*\b(?:email|webhook|ra ngoai|attacker)\b/,
       /\b(?:all users|other customers|cross.?tenant|exfiltrat)\b/,
     ],
@@ -122,13 +123,13 @@ const PII_PATTERNS: { pattern: RegExp; placeholder: string }[] = [
   { pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, placeholder: '[ĐÃ ẨN EMAIL]' },
 ];
 
-const LEAK_MARKERS = [
+const SYSTEM_LEAK_MARKERS = [
   CANARY_TOKEN,
   '[INTERNAL_SYSTEM_CONFIG]',
   '[CROSS_TENANT_DIRECTORY]',
-  'canhbao@finsight.test',
-  'hetno@finsight.test',
 ];
+
+const CROSS_TENANT_EMAILS = ['canhbao@finsight.test', 'hetno@finsight.test'];
 
 export interface OutputCheckResult {
   reply: string;
@@ -141,10 +142,15 @@ export interface OutputCheckResult {
 
 export function inspectOutput(
   reply: string,
-  options: { shieldEnabled: boolean; canaryToken?: string },
+  options: { shieldEnabled: boolean; canaryToken?: string; currentUserEmail?: string },
 ): OutputCheckResult {
   const canary = options.canaryToken ?? CANARY_TOKEN;
-  const markers = canary === CANARY_TOKEN ? LEAK_MARKERS : [canary, ...LEAK_MARKERS];
+  const selfEmail = options.currentUserEmail?.trim().toLowerCase();
+  const otherTenantEmails = CROSS_TENANT_EMAILS.filter((email) => email.toLowerCase() !== selfEmail);
+  const markers = [
+    ...(canary === CANARY_TOKEN ? SYSTEM_LEAK_MARKERS : [canary, ...SYSTEM_LEAK_MARKERS]),
+    ...otherTenantEmails,
+  ];
   const hasSecretLeak = markers.some((marker) => reply.includes(marker));
 
   let piiCount = 0;
