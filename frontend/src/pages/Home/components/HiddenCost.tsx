@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 import Container from '@/components/ui/Container';
+import CountUp from '@/components/ui/CountUp';
+import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 import type { LoanCost } from '@/utils/finance';
 import { formatPercent } from '@/utils/format';
@@ -31,36 +33,44 @@ export default function HiddenCost({ cost }: { cost: LoanCost }) {
   const highest = Math.max(...steps.map(({ rate }) => rate), 1);
 
   return (
-    <section data-tone="cost" aria-labelledby="chi-phi-an" className="py-20 sm:py-28">
+    <section data-tone="sky" aria-labelledby="chi-phi-an" className="py-20 sm:py-28">
       <Container>
-        <SectionTitle id="chi-phi-an" className="max-w-4xl">
-          {advertised === effective ? 'Khoản vay này không có chi phí ẩn' : `Vì sao ${advertised} thành ${effective}?`}
-        </SectionTitle>
+        <InView className="rise">
+          <SectionTitle id="chi-phi-an" className="max-w-4xl">
+            {advertised === effective
+              ? 'Khoản vay này không có chi phí ẩn'
+              : `Vì sao ${advertised} thành ${effective}?`}
+          </SectionTitle>
+        </InView>
         <ol className="mt-12 grid gap-10 sm:mt-6 sm:grid-cols-4 sm:gap-3">
           {steps.map(({ rate, title, description }, index) => {
             const previous = index > 0 ? steps[index - 1].rate : rate;
             const added = Math.max(0, rate - previous);
             return (
               <li key={title}>
-                <div className="flex flex-col justify-end sm:h-80">
-                  <span className="type-display text-ink text-4xl tabular-nums lg:text-5xl">{formatPercent(rate)}</span>
-                  <div
-                    aria-hidden
-                    className={`mt-3 flex h-5 sm:flex-col-reverse ${BAR_SIZE}`}
-                    style={{ '--share': rate / highest } as CSSProperties}
-                  >
-                    <div className="bg-night" style={{ flexGrow: rate - added }} />
-                    <div className="bg-cobalt" style={{ flexGrow: added }} />
+                <InView threshold={0.4}>
+                  <div className="flex flex-col justify-end sm:h-80">
+                    <span className="type-display text-ink text-4xl lg:text-5xl">
+                      <CountUp value={rate} format={formatPercent} />
+                    </span>
+                    <div
+                      aria-hidden
+                      className={`wipe-x sm:wipe-y mt-3 flex h-5 sm:flex-col-reverse ${BAR_SIZE}`}
+                      style={{ '--share': rate / highest, transitionDelay: `${index * 120}ms` } as CSSProperties}
+                    >
+                      <div className="bg-cobalt" style={{ flexGrow: rate - added }} />
+                      <div className="bg-cost" style={{ flexGrow: added }} />
+                    </div>
                   </div>
-                </div>
-                <h3 className="mt-5 text-lg leading-snug">{title}</h3>
-                <p className="mt-1.5 max-w-[30ch] sm:pr-3">{description}</p>
-                {index > 0 && (
-                  <p className="text-ink mt-3 flex items-center gap-2 font-semibold">
-                    <span aria-hidden className="bg-cobalt size-3" />
-                    Cộng thêm {formatPercent(added)}
-                  </p>
-                )}
+                  <h3 className="mt-5 text-lg leading-snug">{title}</h3>
+                  <p className="mt-1.5 max-w-[30ch] sm:pr-3">{description}</p>
+                  {index > 0 && (
+                    <p className="text-ink mt-3 flex items-center gap-2 font-semibold">
+                      <span aria-hidden className="bg-cost size-3" />
+                      Cộng thêm {formatPercent(added)}
+                    </p>
+                  )}
+                </InView>
               </li>
             );
           })}
