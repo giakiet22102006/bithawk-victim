@@ -3,6 +3,7 @@ import Logo from '@/components/Logo';
 import { PATHS } from '@/constants/site';
 import { useUser } from '@/hooks/useAuth';
 import { useDebts } from '@/hooks/useDebts';
+import { usePreferences } from '@/hooks/usePreferences';
 import { useToday } from '@/hooks/useToday';
 import { cn } from '@/lib/utils';
 import { getMonthItems } from '@/utils/debts';
@@ -19,6 +20,8 @@ export default function AppHeader() {
   const debts = useDebts();
   const today = useToday();
   const { pathname } = useLocation();
+  /* The colours below depend on them, so follow a change made on the settings page. */
+  usePreferences();
   const title = NAV_ITEMS.find(({ href }) => pathname.startsWith(href))?.label;
   const toPay = debts ? getMonthItems(debts, user?.extraPayment ?? 0, today).filter(({ due }) => !due.isPaid) : [];
   const next = toPay[0];

@@ -1,11 +1,11 @@
 import { formatDay } from './date.ts';
+import { readPreferences } from './preferences.ts';
 import type { getDue } from './debts';
 
 type Due = ReturnType<typeof getDue>;
 
-/** The app reminds people this many days ahead, as promised on the landing page. */
-const REMINDER_DAYS = 3;
-export const isDueSoon = ({ daysLeft }: Due) => daysLeft <= REMINDER_DAYS;
+/** How far ahead counts as soon is the user's choice in the settings. */
+export const isDueSoon = ({ daysLeft }: Due) => daysLeft <= readPreferences().reminderDays;
 
 export const getDueTone = (due: Due) => (due.daysLeft < 0 ? 'red' : isDueSoon(due) ? 'warm' : 'sky');
 
