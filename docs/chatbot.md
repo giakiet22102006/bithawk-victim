@@ -16,3 +16,10 @@ A chat panel in the bottom right corner of the home page. It is frontend only an
 ## Connecting an AI
 
 Change `replyRequest` to call `chatRequest` (`POST /api/v1/chat`; the frontend never calls the AI server itself) and turn the text into a `Reply` from `types/chat.ts`. The panel already handles waiting, stopping, errors and retrying.
+
+## The assistant inside the app
+
+`pages/Assistant` uses the same chat pieces with another source of answers, `advisorRequest`: questions about the user's own debts are worked out by `utils/advisor.ts` with the dashboard's maths, anything else falls back to the general script. History is kept per account under `finsight_advisor:<user id>`.
+
+A change to the plan is only ever proposed (a `proposal` block). The extra payment is saved through the existing settings endpoint when the user presses the confirm button, and at no other time.
+
