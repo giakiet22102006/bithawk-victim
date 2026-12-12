@@ -9,27 +9,54 @@
   --font-display: 'Archivo Variable', 'Be Vietnam Pro', sans-serif;
 
   /* Palette */
-  --color-night: #0c1735;
-  --color-night-raised: #16234c;
+  --color-night: #0b1433;
+  --color-night-raised: #1a2b60;
   --color-cobalt: #2c54cf;
   --color-haze: #a4baf0;
   --color-sky: #d8e3fb;
-  --color-ice: #f0f4fd;
+  --color-ice: #f1f5fe;
   /* Reserved for one meaning: interest and fees, the money a debt costs you. */
-  --color-cost: #e8a83e;
+  --color-cost: #f2b04b;
 
   /* Roles, re-assigned per surface by [data-tone] below */
   --color-canvas: #ffffff;
-  --color-ink: #0c1735;
-  --color-body: #45527d;
-  --color-line: #d3dcf5;
+  --color-ink: #0b1433;
+  --color-body: #47557f;
+  --color-line: #dbe4f8;
   --color-accent: #2c54cf;
   --color-action: #2c54cf;
-  --color-action-hover: #2144ad;
+  --color-action-hover: #2245b2;
   --color-on-action: #ffffff;
 
-  --radius-control: 4px;
-  --radius-panel: 8px;
+  --radius-control: 12px;
+  --radius-panel: 24px;
+
+  --shadow-card: 0 1px 2px rgb(17 35 90 / 0.06), 0 8px 24px -8px rgb(17 35 90 / 0.14);
+  --shadow-float: 0 2px 4px rgb(11 20 51 / 0.08), 0 30px 70px -20px rgb(11 20 51 / 0.4);
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-soar: soar 9s ease-in-out infinite alternate;
+  --animate-bob: bob 6s ease-in-out infinite alternate;
+  --animate-pop: pop 500ms var(--ease-glide);
+
+  @keyframes soar {
+    to {
+      translate: -1.6rem 1.25rem;
+      rotate: 6deg;
+    }
+  }
+  @keyframes bob {
+    to {
+      translate: 0 -0.6rem;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      translate: 0 1.6rem;
+      scale: 0.97;
+    }
+  }
 }
 
 @layer base {
@@ -42,12 +69,12 @@
   [data-tone='paper'],
   [data-tone='ice'] {
     --color-canvas: #ffffff;
-    --color-ink: #0c1735;
-    --color-body: #45527d;
-    --color-line: #d3dcf5;
+    --color-ink: #0b1433;
+    --color-body: #47557f;
+    --color-line: #dbe4f8;
     --color-accent: #2c54cf;
     --color-action: #2c54cf;
-    --color-action-hover: #2144ad;
+    --color-action-hover: #2245b2;
     --color-on-action: #ffffff;
   }
 
@@ -58,11 +85,11 @@
 
   [data-tone='sky'] {
     --color-canvas: var(--color-sky);
-    --color-ink: #0c1735;
+    --color-ink: #0b1433;
     --color-body: #1f2b58;
     --color-line: rgb(12 23 53 / 0.16);
-    --color-accent: #0c1735;
-    --color-action: #0c1735;
+    --color-accent: #0b1433;
+    --color-action: #0b1433;
     --color-action-hover: #22315f;
     --color-on-action: #ffffff;
   }
@@ -77,13 +104,13 @@
     --color-accent: #ffffff;
     --color-action: #ffffff;
     --color-action-hover: #e3eaff;
-    --color-on-action: #0c1735;
+    --color-on-action: #0b1433;
   }
 
   [data-tone='night'],
   [data-tone='night-raised'] {
     --color-canvas: var(--color-night);
-    --color-body: #b3c0ea;
+    --color-body: #b6c6f3;
     --color-line: rgb(255 255 255 / 0.16);
     --color-accent: var(--color-haze);
   }
@@ -94,11 +121,20 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 5rem;
+  }
+
+  /* The page stays put behind an open dialog. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {
     @apply bg-canvas text-body font-sans text-base leading-relaxed antialiased;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   h1,
@@ -119,7 +155,7 @@
     *,
     ::before,
     ::after {
-      animation-duration: 0.01ms !important;
+      animation: none !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -128,36 +164,56 @@
 /* Archivo at its wider cut: display sizes only. */
 @utility type-display {
   font-family: var(--font-display);
-  font-stretch: 116%;
+  font-stretch: 112%;
   font-weight: 640;
   letter-spacing: -0.025em;
+}
+
+/* The page runs from night to morning: one sky per scene. */
+@utility sky-dawn {
+  background-image: linear-gradient(
+    #0a1230,
+    #11225a 22%,
+    #2349a8 40%,
+    #6e95e8 53%,
+    #c2d5fb 63%,
+    #ffe9cc 72%,
+    #ffd9a6 86%
+  );
+}
+
+@utility sky-morning {
+  background-image: linear-gradient(#e6eefd, #cfdefc 42%, #e8effd 72%, #fff3e2);
+}
+
+@utility sky-day {
+  background-image: linear-gradient(#fff, #dbe6fd 30%, #bcd1fb 58%, #ffeed6 84%);
 }
 
 /* Entrances, held back until every <InView> around them has been scrolled to. */
 @utility rise {
   @media (prefers-reduced-motion: no-preference) {
     transition-property: opacity, translate;
-    transition-duration: 600ms;
+    transition-duration: 800ms;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
     [data-in-view='false'] &,
     &[data-in-view='false'] {
       opacity: 0;
-      translate: 0 1rem;
+      translate: 0 1.6rem;
     }
   }
 }
 
-@utility wipe-x {
-  @media (prefers-reduced-motion: no-preference) {
-    clip-path: inset(0);
-    transition-property: clip-path;
-    transition-duration: 1000ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Draws a path that carries pathLength={1}. */
+@utility draw {
+  stroke-dasharray: 1;
 
-    [data-in-view='false'] &,
-    &[data-in-view='false'] {
-      clip-path: inset(0 100% 0 0);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: stroke-dashoffset 2.4s ease-in-out;
+
+    [data-in-view='false'] & {
+      stroke-dashoffset: 1;
     }
   }
 }
@@ -181,7 +237,7 @@
   }
 
   .range {
-    --thumb: 1.25rem;
+    --thumb: 1.5rem;
     --track: linear-gradient(
       to right,
       var(--color-accent) calc(var(--ratio) * (100% - var(--thumb)) + var(--thumb) / 2),
@@ -191,20 +247,21 @@
     background: none;
     cursor: pointer;
 
-    /* Keep the ring clear of the label above. */
+    /* Ring the thumb, not the whole row. */
     &:focus-visible {
-      outline-offset: -5px;
+      outline: none;
+      --thumb-ring: 0 0 0 5px color-mix(in srgb, var(--color-accent) 35%, transparent);
     }
 
     &::-webkit-slider-runnable-track {
-      height: 0.375rem;
-      border-radius: 1px;
+      height: 0.4375rem;
+      border-radius: 99px;
       background: var(--track);
     }
 
     &::-moz-range-track {
-      height: 0.375rem;
-      border-radius: 1px;
+      height: 0.4375rem;
+      border-radius: 99px;
       background: var(--track);
     }
 
@@ -212,17 +269,23 @@
       appearance: none;
       width: var(--thumb);
       height: var(--thumb);
-      margin-top: -0.4375rem;
-      border-radius: 3px;
-      background: var(--color-ink);
+      margin-top: -0.53rem;
+      border: 6px solid var(--color-cobalt);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow:
+        var(--thumb-ring, 0 0 #0000),
+        0 4px 12px rgb(11 20 51 / 0.35);
     }
 
     &::-moz-range-thumb {
+      box-sizing: border-box;
       width: var(--thumb);
       height: var(--thumb);
-      border: 0;
-      border-radius: 3px;
-      background: var(--color-ink);
+      border: 6px solid var(--color-cobalt);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: var(--thumb-ring, 0 0 #0000);
     }
   }
 }
