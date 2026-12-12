@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { loginRequest } from '@/api-requests/auth.requests';
-import AuthAlert from '@/components/auth/AuthAlert';
+import Alert from '@/components/ui/Alert';
 import AuthHeading from '@/components/auth/AuthHeading';
 import SuccessFlag from '@/components/auth/SuccessFlag';
 import Button from '@/components/ui/Button';
@@ -27,7 +27,7 @@ export default function Login() {
 
   useEffect(() => {
     if (phase !== 'done') return;
-    const timer = setTimeout(() => navigate(PATHS.home, { replace: true }), WELCOME_MS);
+    const timer = setTimeout(() => navigate(PATHS.dashboard, { replace: true }), WELCOME_MS);
     return () => clearTimeout(timer);
   }, [phase, navigate]);
 
@@ -40,12 +40,12 @@ export default function Login() {
       </div>
     );
   }
-  if (user && phase === 'editing') return <Navigate to={PATHS.home} replace />;
+  if (user && phase === 'editing') return <Navigate to={PATHS.dashboard} replace />;
 
   return (
     <>
       <AuthHeading title="Đăng nhập">Tiếp tục kế hoạch trả nợ của bạn.</AuthHeading>
-      {failure && <AuthAlert title={failure.message} />}
+      {failure && <Alert title={failure.message} />}
       <form noValidate onSubmit={onSubmit} className="short:mt-5 short:space-y-4 mt-7 space-y-5">
         <TextField
           {...getFieldProps('email')}

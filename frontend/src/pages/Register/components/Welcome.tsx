@@ -30,7 +30,7 @@ export default function Welcome({ name }: { name: string }) {
           </li>
         ))}
       </ol>
-      <ButtonLink to={PATHS.home} className="mt-7 min-h-14 w-full">
+      <ButtonLink to={PATHS.dashboard} className="mt-7 min-h-14 w-full">
         Bắt đầu
       </ButtonLink>
     </div>
