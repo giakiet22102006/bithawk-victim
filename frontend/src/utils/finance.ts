@@ -107,18 +107,23 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
   const budget = debts.reduce((sum, debt) => sum + debt.minPayment, 0) + extraPerMonth;
   const total = () => open.reduce((sum, debt) => sum + debt.balance, 0);
   const balances = [total()];
-  const payoffs: { name: string; month: number }[] = [];
+  /** `index` is the debt's place in the list given. */
+  const payoffs: { name: string; month: number; index: number }[] = [];
+  /** One row per month: what each debt is paid, in the order of the list given. */
+  const schedule: number[][] = [];
   const unpaid = new Set(open);
   let totalInterest = 0;
 
   while (total() > 1 && balances.length <= MAX_MONTHS) {
     let remaining = budget;
-    for (const debt of open) {
+    const paid = open.map(() => 0);
+    for (const [index, debt] of open.entries()) {
       const interest = calcMonthlyInterest(debt);
       totalInterest += interest;
       const payment = Math.min(debt.minPayment, debt.balance + interest);
       debt.balance += interest - payment;
       remaining -= payment;
+      paid[index] += payment;
     }
 
     if (strategy !== 'minimum') {
@@ -129,11 +134,13 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
         const payment = Math.min(remaining, debt.balance);
         debt.balance -= payment;
         remaining -= payment;
+        paid[open.indexOf(debt)] += payment;
       }
     }
+    schedule.push(paid);
     for (const debt of unpaid) {
       if (debt.balance > 1) continue;
-      payoffs.push({ name: debt.name, month: balances.length });
+      payoffs.push({ name: debt.name, month: balances.length, index: open.indexOf(debt) });
       unpaid.delete(debt);
     }
     balances.push(total());
@@ -145,5 +152,6 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
     balances,
     /** The month each debt is cleared, earliest first. */
     payoffs,
+    schedule,
   };
 }
