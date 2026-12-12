@@ -1,80 +1,86 @@
-import type { CSSProperties } from 'react';
 import Container from '@/components/ui/Container';
 import CountUp from '@/components/ui/CountUp';
 import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
-import type { LoanCost } from '@/utils/finance';
-import { formatPercent } from '@/utils/format';
+import type { LoanCost, LoanOffer } from '@/utils/finance';
+import { formatMillions, formatMonths, formatPercent } from '@/utils/format';
 
-/** Bars grow sideways on phones and upwards from `sm`, sized by the same --share. */
-const BAR_SIZE = 'w-[calc(var(--share)*100%)] sm:h-[calc(var(--share)*15rem)] sm:w-full';
+/** Round before subtracting, so the printed lines always add up to the printed total. */
+const round = (rate: number) => Math.round(rate * 10) / 10;
 
-export default function HiddenCost({ cost }: { cost: LoanCost }) {
-  const steps = [
-    { rate: cost.advertisedAnnualRate, title: 'Quảng cáo', description: 'Lãi mỗi tháng nhân với 12.' },
+export default function HiddenCost({ offer, cost }: { offer: LoanOffer; cost: LoanCost }) {
+  const advertised = round(cost.advertisedAnnualRate);
+  const declining = round(cost.decliningBalanceAnnualRate);
+  const feeAdjusted = round(cost.feeAdjustedAnnualRate);
+  const effective = round(cost.effectiveAnnualRate);
+
+  const extras = [
     {
-      rate: cost.decliningBalanceAnnualRate,
-      title: 'Tính trên số vay ban đầu',
+      added: declining - advertised,
+      title: 'Lãi tính trên số vay ban đầu',
       description: 'Bạn trả bớt gốc mỗi tháng, nhưng tiền lãi không giảm theo.',
     },
     {
-      rate: cost.feeAdjustedAnnualRate,
-      title: 'Trừ phí khi giải ngân',
+      added: feeAdjusted - declining,
+      title: 'Phí trừ khi giải ngân',
       description: 'Bạn cầm về ít hơn số tiền phải trả lãi.',
     },
     {
-      rate: cost.effectiveAnnualRate,
+      added: effective - feeAdjusted,
       title: 'Lãi kép theo tháng',
       description: 'Lãi của tháng trước tiếp tục sinh lãi ở tháng sau.',
     },
   ];
-  const advertised = formatPercent(cost.advertisedAnnualRate);
-  const effective = formatPercent(cost.effectiveAnnualRate);
-  const highest = Math.max(...steps.map(({ rate }) => rate), 1);
 
   return (
     <section data-tone="sky" aria-labelledby="chi-phi-an" className="py-20 sm:py-28">
-      <Container>
+      <Container className="grid items-center gap-x-20 gap-y-10 lg:grid-cols-[1fr_37rem]">
         <InView className="rise">
-          <SectionTitle id="chi-phi-an" className="max-w-4xl">
+          <SectionTitle id="chi-phi-an">
             {advertised === effective
               ? 'Khoản vay này không có chi phí ẩn'
-              : `Vì sao ${advertised} thành ${effective}?`}
+              : `Vì sao ${formatPercent(advertised)} thành ${formatPercent(effective)}?`}
           </SectionTitle>
+          <p className="mt-5 max-w-md text-lg">
+            Con số quảng cáo chỉ là dòng đầu tiên. BitHawk liệt kê những dòng còn lại để bạn so sánh các khoản vay với
+            nhau.
+          </p>
         </InView>
-        <ol className="mt-12 grid gap-10 sm:mt-6 sm:grid-cols-4 sm:gap-3">
-          {steps.map(({ rate, title, description }, index) => {
-            const previous = index > 0 ? steps[index - 1].rate : rate;
-            const added = Math.max(0, rate - previous);
-            return (
-              <li key={title}>
-                <InView threshold={0.4}>
-                  <div className="flex flex-col justify-end sm:h-80">
-                    <span className="type-display text-ink text-4xl lg:text-5xl">
-                      <CountUp value={rate} format={formatPercent} />
-                    </span>
-                    <div
-                      aria-hidden
-                      className={`wipe-x sm:wipe-y mt-3 flex h-5 sm:flex-col-reverse ${BAR_SIZE}`}
-                      style={{ '--share': rate / highest, transitionDelay: `${index * 120}ms` } as CSSProperties}
-                    >
-                      <div className="bg-cobalt" style={{ flexGrow: rate - added }} />
-                      <div className="bg-cost" style={{ flexGrow: added }} />
-                    </div>
-                  </div>
-                  <h3 className="mt-5 text-lg leading-snug">{title}</h3>
-                  <p className="mt-1.5 max-w-[30ch] sm:pr-3">{description}</p>
-                  {index > 0 && (
-                    <p className="text-ink mt-3 flex items-center gap-2 font-semibold">
-                      <span aria-hidden className="bg-cost size-3" />
-                      Cộng thêm {formatPercent(added)}
-                    </p>
-                  )}
-                </InView>
-              </li>
-            );
-          })}
-        </ol>
+
+        <InView threshold={0.25} data-tone="paper" className="rounded-panel overflow-hidden">
+          <div className="px-6 pt-7 pb-3 sm:px-9 sm:pt-9">
+            <p className="text-sm">
+              Khoản vay {formatMillions(offer.principal)}, trả trong {formatMonths(offer.months)}
+            </p>
+            <dl className="mt-3">
+              <div className="border-line flex items-baseline justify-between gap-6 border-b py-5">
+                <dt className="text-ink text-lg font-semibold">Lãi được quảng cáo</dt>
+                <dd className="text-ink text-xl font-semibold tabular-nums">{formatPercent(advertised)}</dd>
+              </div>
+              {extras.map(({ added, title, description }, index) => (
+                <div
+                  key={title}
+                  className="rise border-line flex items-baseline justify-between gap-6 border-b border-dashed py-5 last:border-0"
+                  style={{ transitionDelay: `${200 + index * 200}ms` }}
+                >
+                  <dt>
+                    <span className="text-ink font-semibold">{title}</span>
+                    <span className="mt-1 block text-[0.9375rem]">{description}</span>
+                  </dt>
+                  <dd className="text-ink text-xl font-semibold whitespace-nowrap tabular-nums">
+                    + {formatPercent(added)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p data-tone="night" className="flex items-center justify-between gap-6 px-6 py-6 sm:px-9">
+            <span className="max-w-[12rem] text-lg leading-snug text-balance">Lãi bạn thực trả mỗi năm</span>
+            <span className="type-display text-cost text-4xl sm:text-5xl">
+              <CountUp from={advertised} value={effective} format={formatPercent} />
+            </span>
+          </p>
+        </InView>
       </Container>
     </section>
   );

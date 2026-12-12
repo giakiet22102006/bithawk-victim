@@ -12,7 +12,7 @@ export default function LoanStory() {
   return (
     <>
       <Hero offer={offer} cost={cost} onOfferChange={setOffer} />
-      <HiddenCost cost={cost} />
+      <HiddenCost offer={offer} cost={cost} />
     </>
   );
 }
