@@ -46,4 +46,4 @@ Every endpoint needs a signed-in user (`401` otherwise) and only reaches that us
 | Endpoint | Body | Success | Errors |
 |----------|------|---------|--------|
 | `GET /health` | | `200 { ok: true }` | |
-| `POST /chat` | `message` | `200 { reply }` | `400`, `502` AI server unavailable |
+| `POST /chat` | `message` (max 2000 characters), signed in | `200 { reply }` | `400`, `401`, `429` over 20 a minute, `502` AI server unavailable |
