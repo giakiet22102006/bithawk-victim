@@ -660,6 +660,7 @@ function drawEffect(screen, index, t, dt) {
 
 const trueColor =
   /truecolor|24bit/i.test(process.env.COLORTERM ?? '') ||
+  Boolean(process.env.WT_SESSION) ||
   /iTerm|vscode|WezTerm|ghostty/.test(process.env.TERM_PROGRAM ?? '') ||
   (process.env.TERM_PROGRAM === 'Apple_Terminal' &&
     Number.parseInt(process.env.TERM_PROGRAM_VERSION ?? '0', 10) >= 460);
@@ -712,35 +713,47 @@ const SPLASH_SECONDS = 4;
 function splash() {
   const out = process.stdout;
   /* Piped or in CI: stay quiet. */
-  if (!out.isTTY) return;
+  if (!out.isTTY || process.env.CI || process.env.TERM === 'dumb') return;
   const keys = process.stdin;
   const started = performance.now();
   let drawn = [];
+  let left = false;
 
   const leave = (code) => {
-    if (keys.isTTY) keys.setRawMode(false);
-    out.write('\x1b[0m\x1b[?25h\x1b[?1049l');
-    if (code === 0) console.log(plainBanner(out.columns));
+    if (left) return;
+    left = true;
+    try {
+      if (keys.isTTY) keys.setRawMode(false);
+    } catch {}
+    out.write('\x1b[0m\x1b[?7h\x1b[?25h\x1b[?1049l');
+    if (code === 0) console.log(plainBanner(out.columns || 80));
     process.exit(code);
   };
 
   process.on('uncaughtException', () => leave(0));
-  out.write('\x1b[?1049h\x1b[?25l\x1b[2J');
+  process.on('SIGINT', () => leave(130));
+  process.on('SIGTERM', () => leave(0));
+  process.on('SIGHUP', () => leave(0));
+  out.write('\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J');
+  out.on('resize', () => {
+    drawn = [];
+    out.write('\x1b[2J');
+  });
   if (keys.isTTY) {
     keys.setRawMode(true);
     /* Ctrl-C stops the whole command; any other key skips ahead. */
-    keys.on('data', (data) => leave(data.toString() === '\x03' ? 130 : 0));
+    keys.on('data', (data) => leave(data.toString().includes('\x03') ? 130 : 0));
   }
 
   setInterval(() => {
     const t = (performance.now() - started) / 1000;
     if (t >= SPLASH_SECONDS) return leave(0);
     if (out.writableNeedDrain) return;
-    const screen = new Screen(out.columns, out.rows);
+    const screen = new Screen(out.columns || 80, out.rows || 24);
     drawFlock(screen, t);
     const caption = ' Đang khởi động dự án... phím bất kỳ để bỏ qua ';
-    const left = Math.floor((screen.width - caption.length) / 2);
-    [...caption].forEach((ch, i) => screen.put(left + i, screen.height - 1, ch, WHITE, NIGHT));
+    const captionLeft = Math.floor((screen.width - caption.length) / 2);
+    [...caption].forEach((ch, i) => screen.put(captionLeft + i, screen.height - 1, ch, WHITE, NIGHT));
     let frame = '';
     toLines(screen).forEach((line, y) => {
       if (line !== drawn[y]) frame += `\x1b[${y + 1};1H${line}`;
@@ -767,42 +780,51 @@ function main() {
   let since = performance.now();
   let before = since;
   let drawn = [];
+  let exited = false;
   const go = (next) => {
     scene = next;
     since = performance.now();
     sparks = [];
   };
   const quit = () => {
-    out.write('\x1b[0m\x1b[?25h\x1b[?1049l');
+    if (exited) return;
+    exited = true;
+    try {
+      if (process.stdin.isTTY) process.stdin.setRawMode(false);
+    } catch {}
+    out.write('\x1b[0m\x1b[?7h\x1b[?25h\x1b[?1049l');
     console.log('Hẹn gặp lại, chim ưng đã về tổ.');
     process.exit(0);
   };
 
-  out.write('\x1b[?1049h\x1b[?25l\x1b[2J');
+  out.write('\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J');
   process.stdin.setRawMode(true);
   process.stdin.on('data', (data) => {
     const key = data.toString();
-    if (key === 'q' || key === '\x03') return quit();
+    const lower = key.toLowerCase();
+    if (lower === 'q' || key.includes('\x03')) return quit();
     if (scene === 'intro') return go(MAIN);
-    if (scene === MAIN && key !== 'm') return;
+    if (scene === MAIN && lower !== 'm') return;
     if (scene !== 'home') {
       if (scene === MAIN) chosen = MAIN;
       return go('home');
     }
+    const cols = menuColumns(out.columns || 80);
     const move = {
       '\x1b[C': 1,
       '\x1b[D': -1,
-      '\x1b[B': menuColumns(out.columns),
-      '\x1b[A': -menuColumns(out.columns),
+      '\x1b[B': cols,
+      '\x1b[A': -cols,
       '\t': 1,
     }[key];
     if (move) chosen = (chosen + move + MENU.length) % MENU.length;
-    if (key === '\r') return chosen === EXIT ? quit() : go(chosen === AUTO ? 'auto' : chosen);
+    if (key === '\r' || key === '\n') return chosen === EXIT ? quit() : go(chosen === AUTO ? 'auto' : chosen);
   });
   out.on('resize', () => {
     drawn = [];
     out.write('\x1b[2J');
   });
+  process.on('SIGINT', quit);
   process.on('SIGTERM', quit);
   process.on('SIGHUP', quit);
 
@@ -815,7 +837,7 @@ function main() {
     before = now;
     if (scene === 'intro' && t > INTRO_SECONDS) return go(MAIN);
 
-    const screen = new Screen(out.columns, out.rows);
+    const screen = new Screen(out.columns || 80, out.rows || 24);
     if (scene === 'intro') drawIntro(screen, t);
     else if (scene === 'home') drawDashboard(screen, t, chosen);
     else drawEffect(screen, scene, t, dt);
