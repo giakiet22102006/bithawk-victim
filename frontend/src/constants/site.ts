@@ -1,4 +1,5 @@
 export const SITE_NAME = 'FinSight';
+export const SITE_SLOGAN = 'Nhìn thấu khoản nợ. Tự do sớm hơn.';
 
 export const PATHS = {
   home: '/',

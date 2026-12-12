@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import AccountButton from './AccountButton';
 
 interface PageHeaderProps {
   title: string;
@@ -14,10 +13,7 @@ export default function PageHeader({ title, subtitle, action }: PageHeaderProps)
         <h1 className="type-display text-[1.6rem] leading-tight break-words lg:text-[2rem]">{title}</h1>
         <p className="mt-0.75">{subtitle}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {action}
-        <AccountButton />
-      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </header>
   );
 }

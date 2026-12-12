@@ -8,7 +8,7 @@ import Tag from '@/components/ui/Tag';
 import { cn } from '@/lib/utils';
 import { formatDay, parseDate } from '@/utils/date';
 import type { MonthItem } from '@/utils/debts';
-import { describeDue, isDueSoon } from '@/utils/dueText';
+import { describeDue, getDueTone, isDueSoon } from '@/utils/dueText';
 import { formatAmount } from '@/utils/format';
 
 /** Every payment of this month: what is left, then what is done. */
@@ -34,7 +34,7 @@ export default function MonthList({ items }: { items: MonthItem[] }) {
           <li key={debt.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-4 last:pb-0 sm:flex-nowrap">
             <IconChip
               icon={due.isPaid ? Check : getDebtType(debt.type).icon}
-              tone={due.isPaid ? 'green' : due.daysLeft < 0 ? 'red' : isDueSoon(due) ? 'warm' : 'sky'}
+              tone={due.isPaid ? 'green' : getDueTone(due)}
               size="ml"
             />
             <div className="min-w-0 flex-1">
