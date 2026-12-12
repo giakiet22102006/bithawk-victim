@@ -56,9 +56,7 @@
     --color-line: #cdd9f3;
   }
 
-  [data-tone='sky'],
-  [data-tone='haze'],
-  [data-tone='cost'] {
+  [data-tone='sky'] {
     --color-canvas: var(--color-sky);
     --color-ink: #0c1735;
     --color-body: #1f2b58;
@@ -67,14 +65,6 @@
     --color-action: #0c1735;
     --color-action-hover: #22315f;
     --color-on-action: #ffffff;
-  }
-
-  [data-tone='haze'] {
-    --color-canvas: var(--color-haze);
-  }
-
-  [data-tone='cost'] {
-    --color-canvas: var(--color-cost);
   }
 
   [data-tone='cobalt'],
@@ -187,6 +177,23 @@
 }
 
 @layer components {
+  /* Accordion answers slide open where the browser can animate to auto height. */
+  details {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 250ms ease-out,
+        content-visibility 250ms allow-discrete;
+    }
+
+    &[open]::details-content {
+      height: auto;
+    }
+  }
+
   .range {
     --thumb: 1.25rem;
     --track: linear-gradient(
