@@ -48,7 +48,7 @@ export default function SeenNumbers({ debts, extraPayment, monthlyIncome, today,
       trigger={
         <>
           <Gauge size={18} strokeWidth={1.75} aria-hidden className="text-cobalt" />
-          <span className="max-sm:hidden">Số liệu đang xem</span>
+          <span className="max-sm:hidden lg:max-xl:hidden">Số liệu đang xem</span>
         </>
       }
     >
