@@ -160,7 +160,7 @@ export default function Dashboard() {
         <PageHeader
           title={`Chào ${getGivenName(user.name)}`}
           subtitle={formatLongDay(today)}
-          action={!isNew && <AddDebtButton isCompact />}
+          action={!isNew && <AddDebtButton isCompact className="shrink-0" />}
         />
       </div>
       {isNew ? (
