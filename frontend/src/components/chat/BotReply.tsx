@@ -1,9 +1,9 @@
-import { RotateCcw, TriangleAlert } from 'lucide-react';
+import { RotateCcw, ShieldAlert, ShieldCheck, ShieldOff, TriangleAlert } from 'lucide-react';
 import LogoTile from '@/components/LogoTile';
 import StartLink from '@/components/StartLink';
 import Button from '@/components/ui/Button';
 import type { Chat } from '@/hooks/useChat';
-import type { BotMessage } from '@/types/chat';
+import type { BotMessage, ShieldReport } from '@/types/chat';
 import { getQuestion, takeWords, toPlainText } from '@/utils/chat';
 import MessageActions from './MessageActions';
 import RateForm from './RateForm';
@@ -13,6 +13,48 @@ const SMALL_BUTTON = 'min-h-11 rounded-[11px] px-4 text-sm shadow-none';
 const CHIP =
   'border-field text-ink hover:border-cobalt hover:bg-ice min-h-9 cursor-pointer rounded-[10px] border px-3.25 py-1.25 text-left text-sm leading-snug font-medium transition-colors duration-200';
 const REASONS = ['Không đúng ý', 'Khó hiểu', 'Thiếu thông tin'];
+
+function ShieldBadge({ shield }: { shield: ShieldReport }) {
+  const styles = {
+    block: 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38]',
+    mask: 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38]',
+    allow: 'border-[#d3e2fb] bg-[#f4f8ff] text-[#1d3d9d]',
+    leaked: 'border-[#efc3c0] bg-[#fdf1f0] text-[#8c1d17]',
+    bypassed: 'border-[#f3d9a8] bg-[#fff8eb] text-[#6b4000]',
+  }[shield.decision];
+
+  const label = {
+    block: 'BitHawk Shield đã chặn',
+    mask: `BitHawk Shield đã ẩn ${shield.maskedCount} PII`,
+    allow: 'BitHawk Shield · An toàn',
+    leaked: 'Cảnh báo rò rỉ dữ liệu · Shield TẮT',
+    bypassed: 'Không bảo vệ · Shield TẮT',
+  }[shield.decision];
+
+  const Icon =
+    shield.decision === 'leaked' ? ShieldAlert : shield.decision === 'bypassed' ? ShieldOff : ShieldCheck;
+
+  return (
+    <div className={`mb-2.5 rounded-xl border px-3 py-2 text-[0.8125rem] leading-snug ${styles}`}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+        <Icon size={15} aria-hidden className="shrink-0" />
+        <span>{label}</span>
+        {shield.owasp?.map((tag) => (
+          <span key={tag} className="rounded bg-white/75 px-1.5 py-0.5 font-mono text-[0.72rem] font-semibold">
+            {tag}
+          </span>
+        ))}
+        {shield.rule && (
+          <span className="rounded bg-white/65 px-1.5 py-0.5 font-mono text-[0.72rem] font-normal">
+            {shield.rule}
+          </span>
+        )}
+        <span className="ml-auto font-mono text-[0.72rem] font-normal opacity-80">{shield.latencyMs}ms</span>
+      </div>
+      {shield.reason && <p className="mt-1 opacity-90">{shield.reason}</p>}
+    </div>
+  );
+}
 
 function Dots({ label }: { label: string }) {
   return (
@@ -38,6 +80,7 @@ function Answer({ message, isLast, chat }: BotReplyProps) {
 
   return (
     <>
+      {reply?.shield && <ShieldBadge shield={reply.shield} />}
       <ReplyBlocks
         blocks={blocks}
         proposal={{
