@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Hawk from '@/components/Hawk';
 import Ridges from '@/components/Ridges';
 import Button from '@/components/ui/Button';
@@ -8,6 +8,7 @@ import RangeField from '@/components/ui/RangeField';
 import { SAMPLE_INTEREST, SAMPLE_PLAN } from '@/constants/sampleFinance';
 import { NIGHT_FOOTHILLS } from '@/constants/scenery';
 import { PATHS } from '@/constants/site';
+import { useModal } from '@/hooks/useModal';
 import { formatMillions, formatPercent, formatVnd } from '@/utils/format';
 
 const SAMPLE_BALANCE = SAMPLE_PLAN.balances[0];
@@ -29,13 +30,10 @@ function InterestSoFar({ perDay }: { perDay: number }) {
  * The email is not stored or sent: it only fills in the sign-up form.
  */
 export default function WaitingCostDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const modal = useModal(onClose);
   const [debt, setDebt] = useState(SAMPLE_BALANCE);
   const [email, setEmail] = useState<string>();
   const perDay = (debt * AVERAGE_RATE) / 100 / 365;
-
-  useEffect(() => dialog.current?.showModal(), []);
-  const close = () => dialog.current?.close();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,11 +42,9 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
 
   return (
     <dialog
-      ref={dialog}
+      {...modal}
       data-tone="paper"
       aria-labelledby="waiting-cost-title"
-      onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && close()}
       className="animate-pop m-auto max-h-[calc(100dvh-2rem)] w-[min(58rem,100%-2rem)] overflow-auto rounded-[1.6rem] shadow-[0_50px_120px_-20px_rgb(5_10_30/0.7)] backdrop:bg-[rgb(8_15_42/0.62)] backdrop:backdrop-blur-[5px]"
     >
       <div className="relative grid md:grid-cols-[25rem_1fr]">
@@ -77,7 +73,7 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
         <button
           type="button"
           aria-label="Đóng"
-          onClick={close}
+          onClick={onClose}
           className="rounded-control md:text-ink md:hover:bg-ice absolute top-2.5 right-2.5 grid size-11 cursor-pointer place-items-center text-white transition-colors hover:bg-white/15 md:top-4 md:right-4"
         >
           <X size={22} strokeWidth={1.75} aria-hidden />
@@ -89,7 +85,7 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
               Cảm ơn bạn đã quan tâm!
             </h2>
             <p className="mt-3">Bạn có thể tạo tài khoản để lập kế hoạch trả nợ đầu tiên ngay bây giờ.</p>
-            <ButtonLink to={PATHS.register} state={{ email }} onClick={close} className="mt-7">
+            <ButtonLink to={PATHS.register} state={{ email }} onClick={onClose} className="mt-7">
               Tạo tài khoản
             </ButtonLink>
           </div>
@@ -125,7 +121,7 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
             </Button>
             <button
               type="button"
-              onClick={close}
+              onClick={onClose}
               className="hover:text-ink mt-1.5 min-h-11 w-full cursor-pointer font-medium"
             >
               Để sau

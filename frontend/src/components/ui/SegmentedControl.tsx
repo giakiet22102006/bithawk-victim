@@ -15,7 +15,7 @@ export default function SegmentedControl<Id extends string>({
   onChange,
 }: SegmentedControlProps<Id>) {
   return (
-    <div role="group" aria-label={label} className="bg-ice rounded-control grid auto-cols-fr grid-flow-col p-1">
+    <div role="group" aria-label={label} className="rounded-control bg-[#e6edfb] grid auto-cols-fr grid-flow-col p-1">
       {options.map((option) => (
         <button
           key={option.id}

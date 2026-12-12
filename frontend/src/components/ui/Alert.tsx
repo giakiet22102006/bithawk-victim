@@ -2,7 +2,7 @@ import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** What the server refused, above the form. */
-export default function AuthAlert({ title, children }: { title: string; children?: ReactNode }) {
+export default function Alert({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div
       role="alert"
