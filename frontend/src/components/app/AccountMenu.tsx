@@ -1,8 +1,9 @@
-import { ChevronDown, House, LogOut } from 'lucide-react';
-import { Link } from 'react-router';
+import { ChevronDown, House, LogOut, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
 import Avatar from '@/components/ui/Avatar';
 import { PATHS } from '@/constants/site';
 import { useLogout, useUser } from '@/hooks/useAuth';
+import { useIntro } from '@/hooks/useIntro';
 import { useSubmit } from '@/hooks/useSubmit';
 import { getGivenName } from '@/utils/authRules';
 import HeaderMenu from './HeaderMenu';
@@ -12,6 +13,8 @@ const ITEM = 'hover:bg-ice text-ink flex w-full cursor-pointer items-center gap-
 export default function AccountMenu() {
   const user = useUser();
   const logout = useLogout();
+  const navigate = useNavigate();
+  const { replay } = useIntro();
   const { isSending, failure, submit } = useSubmit();
   if (!user) return null;
   const initial = getGivenName(user.name).charAt(0);
@@ -38,6 +41,18 @@ export default function AccountMenu() {
         </p>
       </div>
       <div className="border-line mx-1 my-1.5 border-t" />
+      <button
+        type="button"
+        data-close
+        className={ITEM}
+        onClick={() => {
+          navigate(PATHS.dashboard);
+          replay();
+        }}
+      >
+        <Sparkles size={18} strokeWidth={1.75} aria-hidden />
+        Xem lại màn chào
+      </button>
       <Link to={PATHS.home} className={ITEM}>
         <House size={18} strokeWidth={1.75} aria-hidden />
         Về trang chủ
