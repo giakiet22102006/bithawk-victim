@@ -7,7 +7,7 @@ const QUESTIONS = [
   {
     question: 'Tôi cần chuẩn bị gì để bắt đầu?',
     answer:
-      'Hợp đồng vay hoặc sao kê mới nhất, trong đó có dư nợ, lãi suất, các loại phí và ngày đến hạn. Nếu chưa rõ khoản phí nào, bạn vẫn tính được, nhưng lãi thực sẽ hiện thấp hơn thực tế.',
+      'Hợp đồng vay hoặc sao kê mới nhất, trong đó có dư nợ, lãi suất, các loại phí và ngày đến hạn. Nếu chưa rõ khoản phí nào, bạn vẫn tính được, nhưng lãi thật sẽ hiện thấp hơn thực tế.',
   },
   {
     question: 'Nên ưu tiên khoản lãi cao hay khoản nhỏ trước?',
@@ -28,10 +28,10 @@ const QUESTIONS = [
 
 export default function Faq() {
   return (
-    <section id="cau-hoi" data-tone="ice" aria-labelledby="cau-hoi-title" className="py-20 sm:py-28">
-      <Container className="grid gap-x-16 gap-y-10 lg:grid-cols-[22rem_1fr]">
+    <section id="hoi-dap" data-tone="paper" aria-labelledby="hoi-dap-title" className="py-20 sm:py-28">
+      <Container className="grid gap-x-16 gap-y-10 lg:grid-cols-[23.5rem_1fr]">
         <InView className="rise">
-          <SectionTitle id="cau-hoi-title">Câu hỏi thường gặp</SectionTitle>
+          <SectionTitle id="hoi-dap-title">Bạn hỏi, BitHawk trả lời</SectionTitle>
         </InView>
         <InView className="rise border-line divide-line divide-y border-y">
           {QUESTIONS.map(({ question, answer }, index) => (

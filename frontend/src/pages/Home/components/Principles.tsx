@@ -1,5 +1,7 @@
 import { Calculator, KeyRound, UserCheck } from 'lucide-react';
+import Hawk from '@/components/Hawk';
 import Container from '@/components/ui/Container';
+import IconChip from '@/components/ui/IconChip';
 import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 
@@ -7,36 +9,38 @@ const PRINCIPLES = [
   {
     icon: KeyRound,
     title: 'Không hỏi mật khẩu ngân hàng',
-    description: 'Bạn tự nhập số liệu. BitHawk không yêu cầu thông tin đăng nhập ngân hàng hay mã OTP.',
+    description: 'Bạn tự nhập số liệu. BitHawk không cần thông tin đăng nhập hay mã OTP.',
   },
   {
     icon: Calculator,
     title: 'Phép tính giải thích được',
-    description: 'Lãi thực và kế hoạch trả nợ dùng công thức tài chính chuẩn, không phải con số do AI ước đoán.',
+    description: 'Lãi thật và kế hoạch dùng công thức tài chính chuẩn, không phải AI ước đoán.',
   },
   {
     icon: UserCheck,
     title: 'Bạn là người quyết định',
-    description: 'Trợ lý AI chỉ đề xuất. Mọi thay đổi vào dữ liệu đều cần bạn xác nhận.',
+    description: 'Trợ lý AI chỉ đề xuất. Mọi thay đổi đều cần bạn xác nhận.',
   },
 ];
 
 export default function Principles() {
   return (
-    <section data-tone="sky" aria-labelledby="nguyen-tac" className="py-20 sm:py-28">
+    <section data-tone="paper" aria-labelledby="nguyen-tac">
       <Container>
-        <InView className="rise">
-          <SectionTitle id="nguyen-tac" className="max-w-4xl">
-            Số liệu tài chính là của bạn, quyết định cũng vậy
+        <InView
+          data-tone="night"
+          className="rise relative overflow-hidden rounded-[2rem] bg-[radial-gradient(700px_500px_at_100%_0,#2a51bf,transparent)] px-6.5 py-11 sm:px-12 sm:py-18 xl:px-18"
+        >
+          <Hawk shade="light" className="absolute -top-12 -right-15 w-[27rem] -rotate-12 opacity-8 sm:opacity-16" />
+          <SectionTitle id="nguyen-tac" className="relative max-w-2xl">
+            Số liệu là của bạn, quyết định cũng vậy
           </SectionTitle>
-        </InView>
-        <InView>
-          <ul className="mt-14 grid gap-10 sm:mt-20 md:grid-cols-3 lg:gap-14">
-            {PRINCIPLES.map(({ icon: Icon, title, description }, index) => (
-              <li key={title} className="rise" style={{ transitionDelay: `${index * 100}ms` }}>
-                <Icon size={36} strokeWidth={1.5} aria-hidden className="text-ink" />
-                <h3 className="mt-5 text-xl">{title}</h3>
-                <p className="mt-2.5">{description}</p>
+          <ul className="relative mt-12 grid gap-11 lg:grid-cols-3">
+            {PRINCIPLES.map(({ icon, title, description }) => (
+              <li key={title}>
+                <IconChip icon={icon} tone="glass" size="lg" />
+                <h3 className="type-display mt-5 text-xl">{title}</h3>
+                <p className="mt-2">{description}</p>
               </li>
             ))}
           </ul>
