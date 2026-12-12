@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "db:push": "prisma generate && prisma db push",
+    "db:seed": "tsx src/scripts/seed.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {
