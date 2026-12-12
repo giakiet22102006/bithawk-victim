@@ -1,36 +1,120 @@
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
 
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Be Vietnam Pro', sans-serif;
 
-  /* Text */
-  --color-ink: #0c1a30;
-  --color-body: #47566b;
+  /* Palette */
+  --color-night: #081033;
+  --color-night-raised: #111c4a;
+  --color-cobalt: #1f4dff;
+  --color-haze: #8eadff;
+  --color-sky: #b7ccff;
+  --color-ice: #e8eeff;
+  /* Reserved for one meaning: interest and fees, the money a debt costs you. */
+  --color-cost: #ffb020;
 
-  /* Surfaces and rules */
+  /* Roles, re-assigned per surface by [data-tone] below */
   --color-canvas: #ffffff;
-  --color-surface: #f5f7fa;
-  --color-line: #dde3ec;
+  --color-ink: #081033;
+  --color-body: #45527d;
+  --color-line: #d3dcf5;
+  --color-accent: #1f4dff;
+  --color-action: #1f4dff;
+  --color-action-hover: #0f35d6;
+  --color-on-action: #ffffff;
 
-  /* The single accent: actions, selection, the emphasized data series */
-  --color-accent: #1d4fd7;
-  --color-accent-strong: #173fb0;
-  --color-accent-soft: #edf2fe;
+  --radius-control: 4px;
+  --radius-panel: 8px;
 
-  /* De-emphasized data series */
-  --color-mark-muted: #7c8aa0;
-
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --animate-reveal: reveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
 }
 
 @layer base {
+  /* A surface sets its background once; text, rules, accents and buttons inside follow. */
+  [data-tone] {
+    background-color: var(--color-canvas);
+    color: var(--color-body);
+  }
+
+  [data-tone='paper'],
+  [data-tone='ice'] {
+    --color-canvas: #ffffff;
+    --color-ink: #081033;
+    --color-body: #45527d;
+    --color-line: #d3dcf5;
+    --color-accent: #1f4dff;
+    --color-action: #1f4dff;
+    --color-action-hover: #0f35d6;
+    --color-on-action: #ffffff;
+  }
+
+  [data-tone='ice'] {
+    --color-canvas: var(--color-ice);
+    --color-line: #bccbf5;
+  }
+
+  [data-tone='sky'],
+  [data-tone='haze'],
+  [data-tone='cost'] {
+    --color-canvas: var(--color-sky);
+    --color-ink: #081033;
+    --color-body: #1f2b58;
+    --color-line: rgb(8 16 51 / 0.2);
+    --color-accent: #081033;
+    --color-action: #081033;
+    --color-action-hover: #1b2a66;
+    --color-on-action: #ffffff;
+  }
+
+  [data-tone='haze'] {
+    --color-canvas: var(--color-haze);
+  }
+
+  [data-tone='cost'] {
+    --color-canvas: var(--color-cost);
+  }
+
+  [data-tone='cobalt'],
+  [data-tone='night'],
+  [data-tone='night-raised'] {
+    --color-canvas: var(--color-cobalt);
+    --color-ink: #ffffff;
+    --color-body: #e3eaff;
+    --color-line: rgb(255 255 255 / 0.28);
+    --color-accent: #ffffff;
+    --color-action: #ffffff;
+    --color-action-hover: #e3eaff;
+    --color-on-action: #081033;
+  }
+
+  [data-tone='night'],
+  [data-tone='night-raised'] {
+    --color-canvas: var(--color-night);
+    --color-body: #b3c0ea;
+    --color-line: rgb(255 255 255 / 0.16);
+    --color-accent: var(--color-haze);
+  }
+
+  [data-tone='night-raised'] {
+    --color-canvas: var(--color-night-raised);
+  }
+
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -55,7 +139,64 @@
     *,
     ::before,
     ::after {
+      animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Archivo at its wider cut: display sizes only. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-stretch: 116%;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+}
+
+@layer components {
+  .range {
+    --thumb: 1.25rem;
+    --track: linear-gradient(
+      to right,
+      var(--color-accent) calc(var(--ratio) * (100% - var(--thumb)) + var(--thumb) / 2),
+      var(--color-line) 0
+    );
+    appearance: none;
+    background: none;
+    cursor: pointer;
+
+    /* Keep the ring clear of the label above. */
+    &:focus-visible {
+      outline-offset: -5px;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 0.375rem;
+      border-radius: 1px;
+      background: var(--track);
+    }
+
+    &::-moz-range-track {
+      height: 0.375rem;
+      border-radius: 1px;
+      background: var(--track);
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--thumb);
+      height: var(--thumb);
+      margin-top: -0.4375rem;
+      border-radius: 3px;
+      background: var(--color-ink);
+    }
+
+    &::-moz-range-thumb {
+      width: var(--thumb);
+      height: var(--thumb);
+      border: 0;
+      border-radius: 3px;
+      background: var(--color-ink);
     }
   }
 }
