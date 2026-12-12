@@ -18,6 +18,7 @@ npm run dev     # starts Docker services + frontend :5173, backend :4000, AI :80
 - API base path: `/api/v1` (e.g. `POST /api/v1/chat`, `GET /api/v1/health`).
 - Demo accounts and data: `npm run db:seed` (see `docs/database.md`).
 - Stop DB: `npm run db:down`.
+- Before deploying the frontend, set `VITE_SITE_URL` to its public address (see `frontend/.env.example`). Without it, shared links show no picture.
 
 ## Structure
 
