@@ -162,20 +162,6 @@
   }
 }
 
-@utility wipe-y {
-  @media (prefers-reduced-motion: no-preference) {
-    clip-path: inset(0);
-    transition-property: clip-path;
-    transition-duration: 1000ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-
-    [data-in-view='false'] &,
-    &[data-in-view='false'] {
-      clip-path: inset(100% 0 0 0);
-    }
-  }
-}
-
 @layer components {
   /* Accordion answers slide open where the browser can animate to auto height. */
   details {

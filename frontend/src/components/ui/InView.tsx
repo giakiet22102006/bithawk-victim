@@ -7,7 +7,7 @@ interface InViewProps extends ComponentProps<'div'> {
 }
 
 /**
- * Plays the `rise`, `wipe-x` and `wipe-y` entrances of itself and its children once it is scrolled to.
+ * Plays the `rise` and `wipe-x` entrances of itself and its children once it is scrolled to.
  * Stagger children with Tailwind's `delay-*`.
  */
 export default function InView({ threshold, ...props }: InViewProps) {

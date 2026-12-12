@@ -13,7 +13,7 @@ interface ColumnFieldProps {
   className?: string;
 }
 
-/** The site's signature motif: one column per month of a debt. Decorative, so describe the data in text nearby. */
+/** One column per month of a debt. Decorative, so describe the data in text nearby. */
 export default function ColumnField({ columns, baseClassName, className }: ColumnFieldProps) {
   return (
     <InView aria-hidden threshold={0.3} className={className}>
