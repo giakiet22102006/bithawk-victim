@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Container from '@/components/ui/Container';
 import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
+import { SITE_NAME } from '@/constants/site';
 import { cn } from '@/lib/utils';
 import AdvisorPreview from './AdvisorPreview';
 import AllocationPreview from './AllocationPreview';
@@ -53,7 +54,7 @@ export default function Solutions() {
             Nợ, chi tiêu và đầu tư nằm chung một chỗ
           </SectionTitle>
           <p className="mt-5 max-w-2xl text-lg">
-            Ba thứ này ảnh hưởng lẫn nhau, nên BitHawk đặt chúng cạnh nhau để bạn quyết định dễ hơn.
+            Ba thứ này ảnh hưởng lẫn nhau, nên {SITE_NAME} đặt chúng cạnh nhau để bạn quyết định dễ hơn.
           </p>
         </InView>
 
@@ -69,7 +70,7 @@ export default function Solutions() {
           <Tile
             id="nhac-han"
             title="Nhắc trước khi đến hạn"
-            description="BitHawk báo trước 3 ngày để bạn không mất tiền phạt trễ hạn."
+            description={`${SITE_NAME} báo trước 3 ngày để bạn không mất tiền phạt trễ hạn.`}
             className="lg:col-span-5 lg:delay-100"
             surfaceClassName="bg-linear-160 from-[#dbe6fd] to-[#b9cdf9] [--color-body:#33426f]"
           >
