@@ -11,13 +11,10 @@ export default function Header() {
   const close = () => setOpen(false);
 
   return (
-    <header
-      className="border-line bg-canvas sticky top-0 z-20 border-b"
-      onKeyDown={(event) => event.key === 'Escape' && close()}
-    >
+    <header data-tone="night" className="sticky top-0 z-20" onKeyDown={(event) => event.key === 'Escape' && close()}>
       <Container className="flex h-18 items-center justify-between gap-6">
         <Logo />
-        <nav aria-label="Điều hướng chính" className="hidden gap-8 lg:flex">
+        <nav aria-label="Điều hướng chính" className="hidden gap-8 xl:flex">
           {NAV_LINKS.map(({ label, href }) => (
             <Link
               key={href}
@@ -28,15 +25,17 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="hidden gap-3 lg:flex">
-          <ButtonLink to={PATHS.login} variant="secondary">
+        <div className="hidden gap-3 xl:flex">
+          <ButtonLink to={PATHS.login} variant="secondary" className="min-h-11 px-5">
             Đăng nhập
           </ButtonLink>
-          <ButtonLink to={PATHS.register}>Tạo tài khoản</ButtonLink>
+          <ButtonLink to={PATHS.register} className="min-h-11 px-5">
+            Tạo tài khoản
+          </ButtonLink>
         </div>
         <button
           type="button"
-          className="text-ink -mr-2.5 grid size-11 cursor-pointer place-items-center lg:hidden"
+          className="text-ink -mr-2.5 grid size-11 cursor-pointer place-items-center xl:hidden"
           aria-label={open ? 'Đóng menu' : 'Mở menu'}
           aria-expanded={open}
           aria-controls="mobile-menu"
@@ -46,7 +45,7 @@ export default function Header() {
         </button>
       </Container>
 
-      <div id="mobile-menu" hidden={!open} className="border-line bg-canvas absolute inset-x-0 border-y lg:hidden">
+      <div id="mobile-menu" hidden={!open} className="border-line bg-canvas absolute inset-x-0 border-y xl:hidden">
         <Container className="py-4">
           <nav aria-label="Điều hướng trên di động" className="flex flex-col">
             {NAV_LINKS.map(({ label, href }) => (

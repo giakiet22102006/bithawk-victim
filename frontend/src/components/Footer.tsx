@@ -7,7 +7,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer className="border-line border-t py-12 text-sm">
+    <footer data-tone="night" className="py-14 text-sm">
       <Container>
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div className="max-w-sm">
