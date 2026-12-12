@@ -1,7 +1,8 @@
-import type { Block, ChatRequest, Reply, ShieldReport } from '@/types/chat';
+import type { ChatRequest, Reply, ShieldReport } from '@/types/chat';
 import { http } from '@/utils/axiosInstance';
 import type { AdvisorContext } from '@/utils/advisor';
 import { buildReply } from '@/utils/chat';
+import { parseAnswer } from '@/utils/markdown';
 
 export interface ChatApiResponse {
   reply: string;
@@ -10,30 +11,6 @@ export interface ChatApiResponse {
 
 export const chatRequest = (message: string, shieldEnabled = true) =>
   http.post<ChatApiResponse>('/chat', { message, shieldEnabled }).then((r) => r.data);
-
-/** Convert plain/bulleted AI text into Reply blocks so the existing chat renderer displays it cleanly. */
-function textToBlocks(text: string): Block[] {
-  const blocks: Block[] = [];
-  const paragraphs = text
-    .split(/\n{2,}/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  for (const paragraph of paragraphs) {
-    const lines = paragraph
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-    const allBullets = lines.length > 1 && lines.every((line) => /^[-*•]\s+/.test(line));
-    if (allBullets) {
-      blocks.push({ type: 'list', items: lines.map((line) => line.replace(/^[-*•]\s+/, '')) });
-    } else {
-      blocks.push({ type: 'text', text: lines.join('\n') });
-    }
-  }
-
-  return blocks.length > 0 ? blocks : [{ type: 'text', text }];
-}
 
 /**
  * Guest home page assistant stays scripted because POST /api/v1/chat requires a signed-in session.
@@ -57,7 +34,7 @@ export async function advisorRequest(
 
   const data = await chatRequest(request.question, options.shieldEnabled ?? true);
   return {
-    blocks: textToBlocks(data.reply),
+    blocks: parseAnswer(data.reply),
     shield: data.shield,
   };
 }
