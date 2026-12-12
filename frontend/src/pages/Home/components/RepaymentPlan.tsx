@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import CountUp from '@/components/ui/CountUp';
 import Container from '@/components/ui/Container';
+import InView from '@/components/ui/InView';
 import RangeField from '@/components/ui/RangeField';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { SAMPLE_DEBTS } from '@/constants/sampleFinance';
@@ -25,7 +27,7 @@ export default function RepaymentPlan() {
   return (
     <section id="ke-hoach-tra-no" data-tone="night" aria-labelledby="ke-hoach-tra-no-title" className="py-20 sm:py-28">
       <Container>
-        <div className="grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_auto]">
+        <InView className="rise grid items-end gap-x-16 gap-y-8 lg:grid-cols-[1fr_auto]">
           <div>
             <SectionTitle id="ke-hoach-tra-no-title" className="max-w-2xl">
               Trả thêm một chút, bớt đi nhiều tháng nợ
@@ -37,11 +39,11 @@ export default function RepaymentPlan() {
           </div>
           <p className="lg:text-right">
             <span className="block">Tiền lãi bớt được</span>
-            <span className="text-ink type-display block text-6xl leading-tight whitespace-nowrap tabular-nums sm:text-8xl sm:leading-[1.15]">
-              {formatMillions(minimum.totalInterest - selected.totalInterest)}
+            <span className="text-ink type-display block text-5xl leading-tight sm:text-7xl sm:leading-[1.15]">
+              <CountUp value={minimum.totalInterest - selected.totalInterest} format={formatMillions} />
             </span>
           </p>
-        </div>
+        </InView>
 
         <div className="mt-12 grid gap-x-16 gap-y-12 sm:mt-16 lg:grid-cols-[21rem_1fr]">
           <div className="flex flex-col gap-8">

@@ -1,4 +1,5 @@
 import { useState, type PointerEvent } from 'react';
+import InView from '@/components/ui/InView';
 import { cn } from '@/lib/utils';
 import { formatMillions } from '@/utils/format';
 
@@ -75,21 +76,23 @@ export default function BalanceChart({ title, baseline, highlight }: BalanceChar
             {gridValues.map((value) => (
               <div key={value} className="border-line absolute inset-x-0 border-t" style={{ bottom: height(value) }} />
             ))}
-            <div className="absolute inset-0 flex gap-px sm:gap-0.5">
-              {Array.from({ length: monthCount }, (_, month) => (
-                <div
-                  key={month}
-                  className={cn(
-                    'relative flex-1 transition-opacity duration-150 *:absolute *:inset-x-0 *:bottom-0',
-                    hovered !== null && hovered !== month && 'opacity-45',
-                  )}
-                >
-                  {series.map(({ label, values, color }) => (
-                    <div key={label} className={color} style={{ height: height(values[month]) }} />
-                  ))}
-                </div>
-              ))}
-            </div>
+            <InView threshold={0.4} className="absolute inset-0">
+              <div className="wipe-x flex h-full gap-px sm:gap-0.5">
+                {Array.from({ length: monthCount }, (_, month) => (
+                  <div
+                    key={month}
+                    className={cn(
+                      'relative flex-1 transition-opacity duration-150 *:absolute *:inset-x-0 *:bottom-0',
+                      hovered !== null && hovered !== month && 'opacity-45',
+                    )}
+                  >
+                    {series.map(({ label, values, color }) => (
+                      <div key={label} className={color} style={{ height: height(values[month]) }} />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </InView>
             {hovered !== null && hovered < monthCount && (
               <div
                 data-tone="paper"
