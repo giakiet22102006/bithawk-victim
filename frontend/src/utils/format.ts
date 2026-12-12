@@ -1,7 +1,8 @@
 const decimal = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 const integer = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
 
-export const formatVnd = (amount: number) => `${integer.format(amount)} đ`;
-export const formatMillions = (amount: number) => `${decimal.format(amount / 1_000_000)} triệu`;
+/* Non-breaking spaces keep a number and its unit on one line. */
+export const formatVnd = (amount: number) => `${integer.format(amount)}\u00a0đ`;
+export const formatMillions = (amount: number) => `${decimal.format(amount / 1_000_000)}\u00a0triệu`;
 export const formatPercent = (value: number) => `${decimal.format(value)}%`;
-export const formatMonths = (months: number) => `${integer.format(months)} tháng`;
+export const formatMonths = (months: number) => `${integer.format(months)}\u00a0tháng`;
