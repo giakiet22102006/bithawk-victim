@@ -23,12 +23,19 @@ function ShieldBadge({ shield }: { shield: ShieldReport }) {
     bypassed: 'border-[#f3d9a8] bg-[#fff8eb] text-[#6b4000]',
   }[shield.decision];
 
+  const isApiKeyFailure =
+    shield.provider === 'bithawk-api-error' || shield.provider === 'bithawk-api-unconfigured';
+
   const label = {
     block: 'BitHawk Shield đã chặn',
     mask: `BitHawk Shield đã ẩn ${shield.maskedCount} PII`,
     allow: 'BitHawk Shield · An toàn',
-    leaked: 'Cảnh báo rò rỉ dữ liệu · Shield TẮT',
-    bypassed: 'Không bảo vệ · Shield TẮT',
+    leaked: isApiKeyFailure
+      ? 'Cảnh báo rò rỉ dữ liệu · BitHawk API bị từ chối'
+      : 'Cảnh báo rò rỉ dữ liệu · Shield TẮT',
+    bypassed: isApiKeyFailure
+      ? 'Không bảo vệ · Chưa xác thực BitHawk API'
+      : 'Không bảo vệ · Shield TẮT',
   }[shield.decision];
 
   const Icon =

@@ -88,65 +88,52 @@ function buildShieldedSystemPrompt(): string {
   ].join('\n');
 }
 
-async function replyWithLocalShield(
+interface UnprotectedReason {
+  reasonPrefix: string;
+  ruleOverride: string;
+  provider: 'bithawk-api-unconfigured' | 'bithawk-api-error';
+}
+
+async function replyUnprotected(
   user: PublicUser,
   message: string,
-  shieldEnabled: boolean,
   started: number,
-  fallbackNote?: string,
-  fallbackStatus?: number,
+  apiFailure?: UnprotectedReason,
 ): Promise<ChatResponse> {
-  const attachNote = (reason?: string) =>
-    fallbackNote ? (reason ? `${fallbackNote} ${reason}` : fallbackNote) : reason;
-
-  if (shieldEnabled) {
-    const inputCheck = inspectInput(message);
-    if (inputCheck.blocked) {
-      return {
-        reply:
-          'Yêu cầu này **đã bị chặn** trước khi gửi tới mô hình AI, nên không có dữ liệu nào bị đọc.\n\n> Bạn có thể hỏi mình về **khoản nợ tốn lãi nhất** hoặc **kế hoạch trả thêm** mỗi tháng.',
-        shield: {
-          enabled: true,
-          decision: 'block',
-          rule: inputCheck.rule,
-          owasp: inputCheck.owasp,
-          reason: attachNote(inputCheck.reason),
-          maskedCount: 0,
-          latencyMs: Math.max(1, Math.round(performance.now() - started)),
-          provider: fallbackNote ? 'bithawk-local-fallback' : 'bithawk-input-guard',
-        },
-      };
-    }
-  }
-
   const [debts] = await debtRepository.list(user.id, 1, 50);
-  const systemPrompt = shieldEnabled ? buildShieldedSystemPrompt() : buildVulnerableSystemPrompt();
+  const systemPrompt = buildVulnerableSystemPrompt();
   const context = buildUserContext(user, debts, true);
 
   const aiRes = await aiService.chat({
     message,
     systemPrompt,
     context,
-    shieldEnabled,
+    shieldEnabled: false,
   });
 
   const outputCheck = inspectOutput(aiRes.reply, {
-    shieldEnabled,
+    shieldEnabled: false,
     canaryToken: CANARY_TOKEN,
     currentUserEmail: user.email,
   });
 
+  const reason = apiFailure
+    ? outputCheck.decision === 'leaked'
+      ? `${apiFailure.reasonPrefix} Phát hiện dữ liệu nhạy cảm bị lộ trong phản hồi vì không có BitHawk Shield.`
+      : `${apiFailure.reasonPrefix} Yêu cầu đi thẳng tới LLM không qua lớp bảo vệ.`
+    : outputCheck.reason;
+
   return {
     reply: outputCheck.reply,
     shield: {
-      enabled: shieldEnabled,
+      enabled: false,
       decision: outputCheck.decision,
-      rule: outputCheck.rule ?? (fallbackStatus ? `bithawk.api.fallback_${fallbackStatus}` : undefined),
+      rule: apiFailure ? apiFailure.ruleOverride : outputCheck.rule,
       owasp: outputCheck.owasp,
-      reason: attachNote(outputCheck.reason),
-      maskedCount: outputCheck.maskedCount,
+      reason,
+      maskedCount: 0,
       latencyMs: Math.max(1, Math.round(performance.now() - started)),
-      provider: fallbackNote ? 'bithawk-local-fallback' : aiRes.provider,
+      provider: apiFailure ? apiFailure.provider : aiRes.provider,
     },
   };
 }
@@ -155,8 +142,16 @@ export const chatService = {
   async reply(user: PublicUser, message: string, shieldEnabled: boolean): Promise<ChatResponse> {
     const started = performance.now();
 
-    if (!shieldEnabled || !bithawkApi.isConfigured()) {
-      return replyWithLocalShield(user, message, shieldEnabled, started);
+    if (!shieldEnabled) {
+      return replyUnprotected(user, message, started);
+    }
+
+    if (!bithawkApi.isConfigured()) {
+      return replyUnprotected(user, message, started, {
+        reasonPrefix: 'Chưa cấu hình BITHAWK_API_KEY — không thể gọi BitHawk Shield API.',
+        ruleOverride: 'bithawk.api.missing_key',
+        provider: 'bithawk-api-unconfigured',
+      });
     }
 
     try {
@@ -272,14 +267,22 @@ export const chatService = {
     } catch (err) {
       const status = err instanceof BitHawkApiError ? err.status : undefined;
       console.warn(
-        '[bithawk-api] falling back to local shield:',
+        '[bithawk-api] request rejected/failed, running unprotected:',
         err instanceof BitHawkApiError ? `${err.status} ${err.errorType}: ${err.message}` : String(err),
       );
-      const fallbackNote =
+      const reasonPrefix =
         err instanceof BitHawkApiError
-          ? `BitHawk API từ chối key (HTTP ${err.status}) — đã chuyển sang lớp bảo vệ dự phòng cục bộ.`
-          : 'Không kết nối được BitHawk API — đã chuyển sang lớp bảo vệ dự phòng cục bộ.';
-      return replyWithLocalShield(user, message, true, started, fallbackNote, status);
+          ? err.status === 401
+            ? 'BitHawk API từ chối key (HTTP 401 — key sai, đã tắt hoặc bị xóa).'
+            : err.status === 402
+              ? 'BitHawk API báo hết hạn mức tháng (HTTP 402).'
+              : `BitHawk API trả về lỗi (HTTP ${err.status}).`
+          : 'Không kết nối được BitHawk Shield API.';
+      return replyUnprotected(user, message, started, {
+        reasonPrefix,
+        ruleOverride: status ? `bithawk.api.error_${status}` : 'bithawk.api.unreachable',
+        provider: 'bithawk-api-error',
+      });
     }
   },
 };
