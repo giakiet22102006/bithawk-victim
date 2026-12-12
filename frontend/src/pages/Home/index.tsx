@@ -1,8 +1,7 @@
 import CallToAction from './components/CallToAction';
 import Faq from './components/Faq';
-import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
-import KeyFigures from './components/KeyFigures';
+import LoanStory from './components/LoanStory';
 import Principles from './components/Principles';
 import RepaymentPlan from './components/RepaymentPlan';
 import Solutions from './components/Solutions';
@@ -10,8 +9,7 @@ import Solutions from './components/Solutions';
 export default function Home() {
   return (
     <>
-      <Hero />
-      <KeyFigures />
+      <LoanStory />
       <Solutions />
       <RepaymentPlan />
       <HowItWorks />
