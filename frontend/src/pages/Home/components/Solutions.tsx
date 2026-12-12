@@ -58,7 +58,7 @@ export default function Solutions() {
           </p>
         </InView>
 
-        <div className="mt-12 grid gap-5 sm:mt-14 lg:grid-cols-12">
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-5 sm:mt-14 lg:grid-cols-12">
           <Tile
             id="quan-ly-no"
             title="Thấy hết các khoản nợ"
