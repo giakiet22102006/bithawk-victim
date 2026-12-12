@@ -57,6 +57,8 @@ export interface Debt {
   minPayment: number;
 }
 
+export const calcMonthlyInterest = ({ balance, annualRate }: Debt) => (balance * annualRate) / 1200;
+
 /** `minimum` pays only each debt's minimum and never redirects freed-up money. */
 export type RepaymentStrategy = 'minimum' | 'avalanche' | 'snowball';
 
@@ -67,12 +69,13 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
   const budget = debts.reduce((sum, debt) => sum + debt.minPayment, 0) + extraPerMonth;
   const total = () => open.reduce((sum, debt) => sum + debt.balance, 0);
   const balances = [total()];
+  const payoffs: { name: string; month: number }[] = [];
   let totalInterest = 0;
 
   while (total() > 1 && balances.length <= MAX_MONTHS) {
     let remaining = budget;
     for (const debt of open) {
-      const interest = (debt.balance * debt.annualRate) / 1200;
+      const interest = calcMonthlyInterest(debt);
       totalInterest += interest;
       const payment = Math.min(debt.minPayment, debt.balance + interest);
       debt.balance += interest - payment;
@@ -89,8 +92,18 @@ export function simulateRepayment(debts: Debt[], extraPerMonth: number, strategy
         remaining -= payment;
       }
     }
+    for (const { name, balance } of open) {
+      if (balance <= 1 && !payoffs.some((payoff) => payoff.name === name))
+        payoffs.push({ name, month: balances.length });
+    }
     balances.push(total());
   }
 
-  return { months: balances.length - 1, totalInterest, balances };
+  return {
+    months: balances.length - 1,
+    totalInterest,
+    balances,
+    /** The month each debt is cleared, earliest first. */
+    payoffs,
+  };
 }

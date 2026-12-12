@@ -52,6 +52,15 @@ test('avalanche costs no more than snowball, and both beat minimum payments', ()
   assert.equal(Math.round(avalanche.balances.at(-1) ?? -1), 0);
 });
 
+test('each strategy clears its priority debt first and the last payoff ends the plan', () => {
+  const avalanche = simulateRepayment(debts, 10_000_000, 'avalanche');
+  const snowball = simulateRepayment(debts, 10_000_000, 'snowball');
+  assert.equal(avalanche.payoffs.length, 2);
+  assert.equal(avalanche.payoffs[0].name, 'large, expensive');
+  assert.equal(snowball.payoffs[0].name, 'small, cheap');
+  assert.equal(avalanche.payoffs.at(-1)?.month, avalanche.months);
+});
+
 test('a debt whose minimum never covers interest stops at the cap', () => {
   const stuck = [{ name: 'stuck', balance: 10_000_000, annualRate: 36, minPayment: 100_000 }];
   assert.equal(simulateRepayment(stuck, 0, 'minimum').months, 600);
