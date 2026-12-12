@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.venv
+__pycache__
+backend/src/generated
+.codegraph/
+
+# internal/personal data, never pushed
+_workspace/
