@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import CountUp from '@/components/ui/CountUp';
+import InView from '@/components/ui/InView';
 import SplitBar from '@/components/ui/SplitBar';
 import { SAMPLE_DEBTS, SAMPLE_INCOME } from '@/constants/sampleFinance';
+import { cn } from '@/lib/utils';
 import { simulateRepayment, type Debt } from '@/utils/finance';
 import { formatMillions, formatPercent } from '@/utils/format';
 
@@ -64,21 +67,23 @@ export function SpendingPreview() {
   const spent = SPENDING.reduce((sum, { amount }) => sum + amount, 0);
   return (
     <>
-      <ul className="grid h-60 grid-cols-5 gap-2 text-center text-[0.8125rem] sm:gap-3">
-        {SPENDING.map(({ label, amount }) => (
-          <li key={label} className="flex flex-col justify-end">
-            <span className="text-ink font-semibold tabular-nums">
-              {formatMillions(amount).replace(' triệu', 'tr')}
-            </span>
-            <span aria-hidden className="bg-ink mt-1.5" style={{ height: `${(amount / highest) * 75}%` }} />
-            <span className="mt-2 whitespace-nowrap">{label}</span>
-          </li>
-        ))}
-      </ul>
+      <InView threshold={0.4}>
+        <ul className="grid h-60 grid-cols-5 gap-2 text-center text-[0.8125rem] sm:gap-3">
+          {SPENDING.map(({ label, amount }) => (
+            <li key={label} className="flex flex-col justify-end">
+              <span className="text-ink font-semibold tabular-nums">
+                {formatMillions(amount).replace(' triệu', 'tr')}
+              </span>
+              <span aria-hidden className="wipe-y bg-cobalt mt-1.5" style={{ height: `${(amount / highest) * 75}%` }} />
+              <span className="mt-2 whitespace-nowrap">{label}</span>
+            </li>
+          ))}
+        </ul>
+      </InView>
       <p className="border-line mt-6 flex items-baseline justify-between gap-4 border-t pt-5">
         <span>Còn lại từ thu nhập {formatMillions(SAMPLE_INCOME)}</span>
         <span className="text-ink type-display text-2xl whitespace-nowrap">
-          {formatMillions(SAMPLE_INCOME - spent)}
+          <CountUp value={SAMPLE_INCOME - spent} format={formatMillions} />
         </span>
       </p>
     </>
@@ -86,18 +91,18 @@ export function SpendingPreview() {
 }
 
 const ALLOCATION = [
-  { label: 'Tiết kiệm', value: 35, className: 'bg-night' },
-  { label: 'Trái phiếu', value: 25, className: 'bg-night/80' },
-  { label: 'Cổ phiếu', value: 20, className: 'bg-night/60' },
-  { label: 'Vàng', value: 15, className: 'bg-night/40' },
-  { label: 'Tiền số', value: 5, className: 'bg-night/25' },
+  { label: 'Tiết kiệm', value: 35, className: 'bg-cobalt' },
+  { label: 'Trái phiếu', value: 25, className: 'bg-cobalt/80' },
+  { label: 'Cổ phiếu', value: 20, className: 'bg-cobalt/60' },
+  { label: 'Vàng', value: 15, className: 'bg-cobalt/40' },
+  { label: 'Tiền số', value: 5, className: 'bg-cobalt/25' },
 ];
 
 export function AllocationPreview() {
   return (
     <>
       <p className="text-sm">Ví dụ cho khẩu vị thận trọng</p>
-      <SplitBar segments={ALLOCATION} className="mt-3 h-20" />
+      <SplitBar segments={ALLOCATION} className="mt-3" />
       <ul className="mt-4">
         {ALLOCATION.map(({ label, value, className }) => (
           <li key={label} className="border-line flex items-center gap-3 border-b py-2.5 last:border-0">
@@ -113,17 +118,25 @@ export function AllocationPreview() {
 
 const ADVISOR_EXTRA = 1_000_000;
 
-function Question({ children }: { children: ReactNode }) {
+interface MessageProps {
+  className?: string;
+  children: ReactNode;
+}
+
+function Question({ className, children }: MessageProps) {
   return (
-    <p data-tone="cobalt" className="text-ink rounded-panel ml-auto w-fit max-w-[85%] px-5 py-3.5">
+    <p
+      data-tone="cobalt"
+      className={cn('rise text-ink rounded-panel ml-auto w-fit max-w-[85%] px-5 py-3.5', className)}
+    >
       {children}
     </p>
   );
 }
 
-function Answer({ children }: { children: ReactNode }) {
+function Answer({ className, children }: MessageProps) {
   return (
-    <div data-tone="night-raised" className="rounded-panel w-fit max-w-[92%] p-5">
+    <div data-tone="night-raised" className={cn('rise rounded-panel w-fit max-w-[92%] p-5', className)}>
       {children}
     </div>
   );
@@ -134,14 +147,16 @@ export function AdvisorPreview() {
   const current = simulateRepayment(SAMPLE_DEBTS, 0, 'minimum');
   const faster = simulateRepayment(SAMPLE_DEBTS, ADVISOR_EXTRA, 'avalanche');
   return (
-    <div className="space-y-4">
+    <InView threshold={0.3} className="space-y-4">
       <Question>Khoản nào đang tốn tiền lãi nhất?</Question>
-      <Answer>
+      <Answer className="delay-300">
         <strong className="text-ink font-semibold">{costliest.name}</strong>, khoảng{' '}
         {formatMillions(monthlyInterest(costliest))} tiền lãi mỗi tháng trên dư nợ {formatMillions(costliest.balance)}.
       </Answer>
-      <Question>Nếu mỗi tháng trả thêm {formatMillions(ADVISOR_EXTRA)} thì bao giờ tôi hết nợ?</Question>
-      <Answer>
+      <Question className="delay-700">
+        Nếu mỗi tháng trả thêm {formatMillions(ADVISOR_EXTRA)} thì bao giờ tôi hết nợ?
+      </Question>
+      <Answer className="delay-1000">
         <p>
           Bạn sẽ hết nợ sau <strong className="text-ink font-semibold">{faster.months} tháng</strong>, sớm hơn{' '}
           {current.months - faster.months} tháng so với chỉ trả tối thiểu. Ưu tiên {SAMPLE_DEBTS[0].name.toLowerCase()}{' '}
@@ -153,6 +168,6 @@ export function AdvisorPreview() {
         </p>
         <p className="border-line mt-4 border-t pt-4 text-sm">Kế hoạch này chỉ được lưu khi bạn xác nhận.</p>
       </Answer>
-    </div>
+    </InView>
   );
 }
