@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 /** Hand-placed around the header and headline: x, y, radius, opacity. */
 const STARS = [
   [116, 150, 1.1, 0.4],
@@ -32,14 +34,14 @@ const STARS = [
   [80, 96, 1, 0.6],
 ];
 
-export default function Stars() {
+export default function Stars({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden
       viewBox="0 0 1600 560"
       preserveAspectRatio="xMidYMin slice"
       fill="#fff"
-      className="pointer-events-none absolute top-0 left-0 -z-10 h-140 w-full"
+      className={cn('pointer-events-none absolute top-0 left-0 -z-10 h-140 w-full', className)}
     >
       {STARS.map(([cx, cy, r, opacity]) => (
         <circle key={cx} cx={cx} cy={cy} r={r} opacity={opacity} />

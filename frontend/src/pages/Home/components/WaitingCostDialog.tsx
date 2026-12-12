@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Hawk from '@/components/Hawk';
 import Ridges from '@/components/Ridges';
+import Button from '@/components/ui/Button';
 import ButtonLink from '@/components/ui/ButtonLink';
 import RangeField from '@/components/ui/RangeField';
 import { SAMPLE_INTEREST, SAMPLE_PLAN } from '@/constants/sampleFinance';
@@ -25,20 +26,20 @@ function InterestSoFar({ perDay }: { perDay: number }) {
 
 /**
  * Mid-page nudge: what each day of waiting costs in interest. Opens on mount.
- * The form is a demo: nothing is stored or sent.
+ * The email is not stored or sent: it only fills in the sign-up form.
  */
 export default function WaitingCostDialog({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [debt, setDebt] = useState(SAMPLE_BALANCE);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [email, setEmail] = useState<string>();
   const perDay = (debt * AVERAGE_RATE) / 100 / 365;
 
   useEffect(() => dialog.current?.showModal(), []);
   const close = () => dialog.current?.close();
 
-  const submit = (event: FormEvent) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsSubmitted(true);
+    setEmail(String(new FormData(event.currentTarget).get('email')));
   };
 
   return (
@@ -82,13 +83,13 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
           <X size={22} strokeWidth={1.75} aria-hidden />
         </button>
 
-        {isSubmitted ? (
+        {email ? (
           <div role="status" className="flex flex-col items-start justify-center px-5.5 py-10 md:px-10">
             <h2 id="waiting-cost-title" className="type-display text-3xl leading-tight">
               Cảm ơn bạn đã quan tâm!
             </h2>
             <p className="mt-3">Bạn có thể tạo tài khoản để lập kế hoạch trả nợ đầu tiên ngay bây giờ.</p>
-            <ButtonLink to={PATHS.register} onClick={close} className="mt-7">
+            <ButtonLink to={PATHS.register} state={{ email }} onClick={close} className="mt-7">
               Tạo tài khoản
             </ButtonLink>
           </div>
@@ -119,12 +120,9 @@ export default function WaitingCostDialog({ onClose }: { onClose: () => void }) 
                 className="placeholder:text-body mt-1.5 block min-h-12.5 w-full rounded-[11px] border border-[#8ea3d6] bg-white px-3.5 text-base font-normal"
               />
             </label>
-            <button
-              type="submit"
-              className="rounded-control bg-action text-on-action hover:bg-action-hover mt-5.5 min-h-13 w-full cursor-pointer font-semibold transition-colors duration-200"
-            >
+            <Button type="submit" className="mt-5.5 w-full">
               Nhận kế hoạch miễn phí
-            </button>
+            </Button>
             <button
               type="button"
               onClick={close}

@@ -1,5 +1,7 @@
 # BitHawk Victim project
 
+The product is called **FinSight** in everything users see (`SITE_NAME` in `frontend/src/constants/site.ts`). `bithawk-victim` is only the repo, database and container name.
+
 AI application. Monorepo with 3 parts: `frontend` -> `backend` -> `ai`; the backend also talks to MySQL.
 
 - `frontend/` React + Vite + TS (dev :5173, `/api` proxied to :4000, alias `@` = `src`). Folders: api-requests, components/ui, constants, features (redux slices), hooks, layout, lib, pages, store, styles, types, utils.

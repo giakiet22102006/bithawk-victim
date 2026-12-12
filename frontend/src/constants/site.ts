@@ -1,4 +1,4 @@
-export const SITE_NAME = 'BitHawk';
+export const SITE_NAME = 'FinSight';
 
 export const PATHS = {
   home: '/',

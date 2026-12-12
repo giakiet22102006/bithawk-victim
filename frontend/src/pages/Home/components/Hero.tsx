@@ -1,16 +1,17 @@
 import { BellRing, PiggyBank } from 'lucide-react';
 import Hawk from '@/components/Hawk';
 import Ridges from '@/components/Ridges';
+import StartLink from '@/components/StartLink';
+import Stars from '@/components/Stars';
 import ButtonLink from '@/components/ui/ButtonLink';
 import Container from '@/components/ui/Container';
 import { SAMPLE_EXTRA, SAMPLE_SAVED_INTEREST } from '@/constants/sampleFinance';
 import { DAWN_FAR, DAWN_MIDDLE, NIGHT_FOOTHILLS } from '@/constants/scenery';
-import { PATHS } from '@/constants/site';
+import { SITE_NAME } from '@/constants/site';
 import { formatMillions } from '@/utils/format';
 import DashboardPreview from './DashboardPreview';
 import FloatingNote from './FloatingNote';
 import { NEXT_DUE } from './nextDue';
-import Stars from './Stars';
 
 export default function Hero() {
   return (
@@ -29,11 +30,11 @@ export default function Hero() {
           <span className="block">Tự do sớm hơn.</span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-[#d3dffb] sm:text-[1.1875rem]">
-          BitHawk tính lãi thật của từng khoản vay, lập kế hoạch trả nợ và nhắc bạn trước mỗi kỳ hạn. Tất cả trên cùng
-          một bộ số liệu.
+          {SITE_NAME} tính lãi thật của từng khoản vay, lập kế hoạch trả nợ và nhắc bạn trước mỗi kỳ hạn. Tất cả trên
+          cùng một bộ số liệu.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3.5">
-          <ButtonLink to={PATHS.register}>Tạo tài khoản</ButtonLink>
+          <StartLink />
           <ButtonLink
             to="/#lai-that"
             variant="secondary"

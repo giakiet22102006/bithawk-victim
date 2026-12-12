@@ -1,8 +1,10 @@
 import { RidgeLayers } from '@/components/Ridges';
+import { Mountain } from '@/components/trail/Mountain';
+import TrailFlag from '@/components/trail/TrailFlag';
+import { getTrailPoint, TRAIL_PATH } from '@/components/trail/trailRoute';
 import InView from '@/components/ui/InView';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatMonths } from '@/utils/format';
-import { getTrailPoint, TRAIL_PATH } from './trailRoute';
 
 const WIDTH = 1440;
 const HEIGHT = 860;
@@ -12,7 +14,7 @@ interface PayoffTrailProps {
   payoffs: { name: string; month: number }[];
 }
 
-interface FlagProps {
+interface PayoffFlagProps {
   month: number;
   label: string;
   isSummit: boolean;
@@ -21,10 +23,9 @@ interface FlagProps {
   progress: number;
 }
 
-function Flag({ month, label, isSummit, view, progress }: FlagProps) {
-  const [x, y] = getTrailPoint(progress);
-  const pole = isSummit ? -64 : -50;
-  const width = Math.max(128, label.length * 8.6 + 34);
+function PayoffFlag({ month, label, isSummit, view, progress }: PayoffFlagProps) {
+  const [x] = getTrailPoint(progress);
+  const width = TrailFlag.getLabelWidth(label);
 
   /* Keep the label off the trail ahead, unless the scene's edge is in the way. */
   const fitsLeft = x - (width + 16) * view.scale > view.left;
@@ -33,24 +34,14 @@ function Flag({ month, label, isSummit, view, progress }: FlagProps) {
   const onLeft = isSummit || (fitsLeft && (trailGoesRight || !fitsRight));
 
   return (
-    <g
-      className="ease-glide transition-transform duration-700"
-      style={{ transform: `translate(${x}px, ${y}px) scale(${view.scale})` }}
-    >
-      <circle r="9" fill="#fff" />
-      <circle r="4.5" className="fill-cobalt" />
-      <path d={`M0 -6V${pole}`} className="stroke-night" strokeWidth="3" strokeLinecap="round" />
-      <path d={isSummit ? 'M0 -64l38 11L0 -40Z' : 'M0 -50l26 8L0 -34Z'} className="fill-cost" />
-      <g transform={`translate(${onLeft ? -width - 16 : 38} ${isSummit ? -66 : -56})`}>
-        <rect width={width} height="54" rx="13" fill="#fff" className="drop-shadow-[0_8px_12px_rgb(17_35_90/0.28)]" />
-        <text x="17" y="23" fontSize="13.5" className="fill-body">
-          Tháng {month}
-        </text>
-        <text x="17" y="42" fontSize="15.5" fontWeight="600" className="fill-ink">
-          {label}
-        </text>
-      </g>
-    </g>
+    <TrailFlag
+      progress={progress}
+      scale={view.scale}
+      title={`Tháng ${month}`}
+      label={label}
+      side={onLeft ? 'left' : 'right'}
+      isSummit={isSummit}
+    />
   );
 }
 
@@ -83,15 +74,6 @@ export default function PayoffTrail({ months, payoffs }: PayoffTrailProps) {
         className="block h-auto w-full xl:min-h-[53.75rem]"
       >
         <defs>
-          <linearGradient id="trail-lit" x2="0" y2="1">
-            <stop stopColor="#7fa1ef" />
-            <stop offset=".5" stopColor="#4a74d8" />
-            <stop offset="1" stopColor="#2c54cf" />
-          </linearGradient>
-          <linearGradient id="trail-shade" x2="0" y2="1">
-            <stop stopColor="#4069d3" />
-            <stop offset="1" stopColor="#1f42a8" />
-          </linearGradient>
           <radialGradient id="trail-glow">
             <stop stopColor="#fff" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
@@ -105,26 +87,7 @@ export default function PayoffTrail({ months, payoffs }: PayoffTrailProps) {
           layers={[{ seed: 88, base: 600, peak: 330, gap: 210, lit: '#b9cdf8', shade: '#9db8f2', fade: '#eef3fe' }]}
         />
 
-        {/* The mountain: lit face, shaded face, snow on both, and a lighter slab for depth. */}
-        <path
-          fill="url(#trail-lit)"
-          d="M330 860 418 772 470 742 548 640 596 618 668 520 716 500 786 388 832 362 902 252 944 226 1010 128 1060 196 1104 222 1158 318 1214 352 1274 452 1330 486 1440 620V860Z"
-        />
-        <path
-          fill="url(#trail-shade)"
-          d="M1010 128 1060 196 1104 222 1158 318 1214 352 1274 452 1330 486 1440 620V860H1130L1080 742 1124 650 1046 548 1092 458 1014 372 1050 280 996 214Z"
-        />
-        <path
-          fill="#fff"
-          d="M1010 128 944 226 902 252 880 286 924 272 942 304 976 262 1000 306 1022 262 1050 280 1072 254 1098 292 1126 262 1104 222 1060 196Z"
-        />
-        <path fill="#cfdcfa" d="M1010 128 1060 196 1104 222 1126 262 1098 292 1072 254 1050 280 1022 262 996 214Z" />
-        <path
-          fill="#8fadf2"
-          opacity=".45"
-          d="M716 500 786 388 832 362 800 470 846 560 780 660 826 760 740 860H600L660 730 622 640Z"
-        />
-
+        <Mountain />
         <path d={TRAIL_PATH} fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" />
         <path
           d={TRAIL_PATH}
@@ -136,7 +99,7 @@ export default function PayoffTrail({ months, payoffs }: PayoffTrailProps) {
           className="draw"
         />
         {stops.map((stop, index) => (
-          <Flag
+          <PayoffFlag
             key={stop.isSummit ? 'summit' : index}
             {...stop}
             view={view}

@@ -1,5 +1,6 @@
 import { Bell, CreditCard, LayoutDashboard, MessageCircle, Route, Settings, Sprout, Wallet } from 'lucide-react';
 import LogoTile from '@/components/LogoTile';
+import Avatar from '@/components/ui/Avatar';
 import IconChip from '@/components/ui/IconChip';
 import {
   SAMPLE_DEBTS,
@@ -77,9 +78,7 @@ export default function DashboardPreview() {
           </div>
           <div className="flex items-center gap-2.5">
             <Bell size={20} strokeWidth={1.75} />
-            <span className="grid size-8.5 place-items-center rounded-full bg-linear-140 from-[#ffd59a] to-[#f0a64a] font-semibold text-[#5b3500]">
-              M
-            </span>
+            <Avatar initial="M" />
           </div>
         </div>
 

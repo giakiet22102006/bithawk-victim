@@ -4,12 +4,13 @@ import Container from '@/components/ui/Container';
 import IconChip from '@/components/ui/IconChip';
 import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
+import { SITE_NAME } from '@/constants/site';
 
 const PRINCIPLES = [
   {
     icon: KeyRound,
     title: 'Không hỏi mật khẩu ngân hàng',
-    description: 'Bạn tự nhập số liệu. BitHawk không cần thông tin đăng nhập hay mã OTP.',
+    description: `Bạn tự nhập số liệu. ${SITE_NAME} không cần thông tin đăng nhập hay mã OTP.`,
   },
   {
     icon: Calculator,

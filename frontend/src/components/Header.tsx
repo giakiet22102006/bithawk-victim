@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { NAV_LINKS, PATHS } from '@/constants/site';
 import { cn } from '@/lib/utils';
+import AccountMenu from './AccountMenu';
 import Logo from './Logo';
-import ButtonLink from './ui/ButtonLink';
 import Container from './ui/Container';
 
 export default function Header() {
@@ -41,14 +41,7 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="hidden gap-3 xl:flex">
-          <ButtonLink to={PATHS.login} variant="secondary" className="min-h-11 px-5">
-            Đăng nhập
-          </ButtonLink>
-          <ButtonLink to={PATHS.register} className="min-h-11 px-5 shadow-none">
-            Tạo tài khoản
-          </ButtonLink>
-        </div>
+        <AccountMenu className="hidden items-center gap-3 xl:flex" />
         <button
           type="button"
           className="text-ink -mr-2.5 grid size-11 cursor-pointer place-items-center xl:hidden"
@@ -70,14 +63,7 @@ export default function Header() {
               </Link>
             ))}
           </nav>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <ButtonLink to={PATHS.login} variant="secondary" onClick={close}>
-              Đăng nhập
-            </ButtonLink>
-            <ButtonLink to={PATHS.register} onClick={close}>
-              Tạo tài khoản
-            </ButtonLink>
-          </div>
+          <AccountMenu className="mt-3 grid grid-cols-2 items-center gap-3" onNavigate={close} />
         </Container>
       </div>
     </header>
