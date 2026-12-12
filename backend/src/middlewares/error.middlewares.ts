@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from 'express';
+import { ZodError } from 'zod';
 import { HTTP_STATUS } from '../constants/httpStatus.js';
 import { HttpError } from '../utils/errors.js';
 
@@ -11,7 +12,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err.status >= HTTP_STATUS.INTERNAL) console.error(err);
     return void res.status(err.status).json({ error: { message: err.message } });
   }
-  if (isBadRequest(err)) {
+  if (err instanceof ZodError || isBadRequest(err)) {
     return void res.status(HTTP_STATUS.BAD_REQUEST).json({ error: { message: 'Yêu cầu không hợp lệ.' } });
   }
   console.error(err);

@@ -6,7 +6,10 @@ export const validate =
   (schema: ZodType): RequestHandler =>
   (req, res, next) => {
     const parsed = schema.safeParse(req.body);
-    if (!parsed.success) return void res.status(HTTP_STATUS.BAD_REQUEST).json({ error: { message: 'Validation failed', details: parsed.error.flatten() } });
+    if (!parsed.success) {
+      const details = parsed.error.flatten();
+      return void res.status(HTTP_STATUS.BAD_REQUEST).json({ error: { message: 'Validation failed', details } });
+    }
     req.body = parsed.data;
     next();
   };
