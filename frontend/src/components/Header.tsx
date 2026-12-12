@@ -1,7 +1,8 @@
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { NAV_LINKS, PATHS } from '@/constants/site';
+import { cn } from '@/lib/utils';
 import Logo from './Logo';
 import ButtonLink from './ui/ButtonLink';
 import Container from './ui/Container';
@@ -10,9 +11,24 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
+  const { pathname } = useLocation();
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  /* The home hero reaches up behind the header, so let its sky show until the page scrolls. */
+  const overSky = pathname === PATHS.home && atTop && !open;
+
   return (
-    <header data-tone="night" className="sticky top-0 z-20" onKeyDown={(event) => event.key === 'Escape' && close()}>
-      <Container className="flex h-18 items-center justify-between gap-6">
+    <header
+      data-tone="night"
+      className={cn('sticky top-0 z-20 transition-colors duration-300', overSky && 'bg-transparent')}
+      onKeyDown={(event) => event.key === 'Escape' && close()}
+    >
+      <Container className="flex h-19 items-center justify-between gap-6">
         <Logo />
         <nav aria-label="Điều hướng chính" className="hidden gap-8 xl:flex">
           {NAV_LINKS.map(({ label, href }) => (
@@ -29,7 +45,7 @@ export default function Header() {
           <ButtonLink to={PATHS.login} variant="secondary" className="min-h-11 px-5">
             Đăng nhập
           </ButtonLink>
-          <ButtonLink to={PATHS.register} className="min-h-11 px-5">
+          <ButtonLink to={PATHS.register} className="min-h-11 px-5 shadow-none">
             Tạo tài khoản
           </ButtonLink>
         </div>

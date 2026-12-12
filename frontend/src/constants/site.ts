@@ -10,9 +10,9 @@ export const PATHS = {
 
 export const NAV_LINKS = [
   { label: 'Giải pháp', href: '/#giai-phap' },
+  { label: 'Tính lãi thật', href: '/#lai-that' },
   { label: 'Kế hoạch trả nợ', href: '/#ke-hoach-tra-no' },
-  { label: 'Cách hoạt động', href: '/#cach-hoat-dong' },
-  { label: 'Câu hỏi thường gặp', href: '/#cau-hoi' },
+  { label: 'Hỏi đáp', href: '/#hoi-dap' },
 ] as const;
 
 export const FOOTER_GROUPS = [
@@ -28,10 +28,10 @@ export const FOOTER_GROUPS = [
   {
     title: 'Tìm hiểu',
     links: [
-      { label: 'Chi phí ẩn khi vay', href: '/#chi-phi-an' },
+      { label: 'Tính lãi thật', href: '/#lai-that' },
       { label: 'Kế hoạch trả nợ', href: '/#ke-hoach-tra-no' },
       { label: 'Cách hoạt động', href: '/#cach-hoat-dong' },
-      { label: 'Câu hỏi thường gặp', href: '/#cau-hoi' },
+      { label: 'Câu hỏi thường gặp', href: '/#hoi-dap' },
     ],
   },
   {
