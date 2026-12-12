@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import Container from '@/components/ui/Container';
+import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 
 const QUESTIONS = [
@@ -29,8 +30,10 @@ export default function Faq() {
   return (
     <section id="cau-hoi" data-tone="ice" aria-labelledby="cau-hoi-title" className="py-20 sm:py-28">
       <Container className="grid gap-x-16 gap-y-10 lg:grid-cols-[22rem_1fr]">
-        <SectionTitle id="cau-hoi-title">Câu hỏi thường gặp</SectionTitle>
-        <div className="border-line divide-line divide-y border-y">
+        <InView className="rise">
+          <SectionTitle id="cau-hoi-title">Câu hỏi thường gặp</SectionTitle>
+        </InView>
+        <InView className="rise border-line divide-line divide-y border-y">
           {QUESTIONS.map(({ question, answer }, index) => (
             <details key={question} className="group" open={index === 0}>
               <summary className="text-ink flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
@@ -44,7 +47,7 @@ export default function Faq() {
               <p className="max-w-[70ch] pb-7">{answer}</p>
             </details>
           ))}
-        </div>
+        </InView>
       </Container>
     </section>
   );

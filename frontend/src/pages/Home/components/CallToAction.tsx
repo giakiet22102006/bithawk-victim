@@ -1,6 +1,7 @@
 import ColumnField from '@/components/ColumnField';
 import ButtonLink from '@/components/ui/ButtonLink';
 import Container from '@/components/ui/Container';
+import InView from '@/components/ui/InView';
 import SectionTitle from '@/components/ui/SectionTitle';
 import { SAMPLE_DEBTS } from '@/constants/sampleFinance';
 import { PATHS } from '@/constants/site';
@@ -13,13 +14,13 @@ export default function CallToAction() {
   return (
     <section data-tone="cobalt" className="relative isolate overflow-hidden">
       <Container className="pt-20 pb-64 sm:pt-28 lg:pb-56">
-        <div className="lg:ml-auto lg:w-[56%]">
-          <SectionTitle className="sm:text-6xl sm:leading-[1.15]">Bắt đầu từ khoản nợ khiến bạn lo nhất</SectionTitle>
+        <InView className="rise lg:ml-auto lg:w-[56%]">
+          <SectionTitle>Bắt đầu từ khoản nợ khiến bạn lo nhất</SectionTitle>
           <p className="mt-5 max-w-xl text-lg">Nhập một khoản nợ để xem lãi thực và thời gian tất toán.</p>
           <ButtonLink to={PATHS.register} className="mt-9">
             Tạo tài khoản
           </ButtonLink>
-        </div>
+        </InView>
       </Container>
       <ColumnField
         columns={balances.map((balance) => ({ base: balance / balances[0] }))}
