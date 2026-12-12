@@ -9,6 +9,8 @@ interface RidgeLayer extends Omit<RidgeOptions, 'width' | 'height'> {
   lit: string;
   shade: string;
   fade: string;
+  /** How far below the peaks the shading ends, in peak heights. */
+  fadeAt?: number;
 }
 
 interface RidgesProps {
@@ -20,7 +22,7 @@ interface RidgesProps {
 /** Mountain layers, back to front, for use inside an svg of the same size. */
 export function RidgeLayers({ layers, height, width = WIDTH }: RidgesProps) {
   const id = useId();
-  return layers.map(({ lit, shade, fade, ...shape }) => {
+  return layers.map(({ lit, shade, fade, fadeAt = 1.1, ...shape }) => {
     const { silhouette, faces } = createRidge({ ...shape, width, height });
     const top = shape.base - shape.peak;
     const gradient = { x1: 0, y1: top, x2: 0, y2: height, gradientUnits: 'userSpaceOnUse' } as const;
@@ -32,7 +34,7 @@ export function RidgeLayers({ layers, height, width = WIDTH }: RidgesProps) {
         </linearGradient>
         <linearGradient id={`${id}-${shape.seed}-shade`} {...gradient}>
           <stop stopColor={shade} />
-          <stop offset={(1.1 * shape.peak) / (height - top)} stopColor={shade} stopOpacity="0" />
+          <stop offset={(fadeAt * shape.peak) / (height - top)} stopColor={shade} stopOpacity="0" />
         </linearGradient>
         <path d={silhouette} fill={`url(#${id}-${shape.seed}-lit)`} />
         <path d={faces} fill={`url(#${id}-${shape.seed}-shade)`} />
