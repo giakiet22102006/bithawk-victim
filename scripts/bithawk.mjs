@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // BITHAWK: a decorative terminal show. No network, no sign-in, no files read or written.
 //   npm run bithawk            the opening, then a flock of hawks around the BITHAWK banner
+//   npm run dev                plays it for a few seconds (`--splash`), leaves a still picture, then starts the app
 //   npm run bithawk -- lua     opens one effect by name: chim, lua, ham, sao, cuc quang, tu dien...
 // Keys: `m` opens the menu (arrows choose, Enter opens), `q` quits. Any key skips the opening.
 
@@ -687,7 +688,59 @@ const toLines = (screen) =>
     return line;
   });
 
+const SPLASH_SECONDS = 4;
+
+/**
+ * The short opening of `npm run dev`: the flock flies, then one still picture stays above the server logs, which could
+ * not scroll under a running animation. Anything going wrong must not stop the project from starting.
+ */
+function splash() {
+  const out = process.stdout;
+  /* Piped or in CI: stay quiet. */
+  if (!out.isTTY) return;
+  const keys = process.stdin;
+  const started = performance.now();
+  let drawn = [];
+
+  const leave = (code) => {
+    if (keys.isTTY) keys.setRawMode(false);
+    out.write('\x1b[0m\x1b[?25h\x1b[?1049l');
+    if (code === 0) {
+      const still = new Screen(Math.min(out.columns, 100), 20);
+      drawFlock(still, SPLASH_SECONDS);
+      console.log(`${toLines(still).join('\x1b[0m\n')}\x1b[0m\n`);
+    }
+    process.exit(code);
+  };
+
+  process.on('uncaughtException', () => leave(0));
+  out.write('\x1b[?1049h\x1b[?25l\x1b[2J');
+  if (keys.isTTY) {
+    keys.setRawMode(true);
+    /* Ctrl-C stops the whole command; any other key skips ahead. */
+    keys.on('data', (data) => leave(data.toString() === '\x03' ? 130 : 0));
+  }
+
+  setInterval(() => {
+    const t = (performance.now() - started) / 1000;
+    if (t >= SPLASH_SECONDS) return leave(0);
+    if (out.writableNeedDrain) return;
+    const screen = new Screen(out.columns, out.rows);
+    drawFlock(screen, t);
+    const caption = ' Đang khởi động dự án... phím bất kỳ để bỏ qua ';
+    const left = Math.floor((screen.width - caption.length) / 2);
+    [...caption].forEach((ch, i) => screen.put(left + i, screen.height - 1, ch, WHITE, NIGHT));
+    let frame = '';
+    toLines(screen).forEach((line, y) => {
+      if (line !== drawn[y]) frame += `\x1b[${y + 1};1H${line}`;
+      drawn[y] = line;
+    });
+    if (frame) out.write(`\x1b[?2026h${frame}\x1b[?2026l`);
+  }, 60);
+}
+
 function main() {
+  if (process.argv[2] === '--splash') return splash();
   const out = process.stdout;
   if (!out.isTTY || !process.stdin.isTTY) {
     console.log('Hãy chạy trong một cửa sổ terminal: npm run bithawk');
