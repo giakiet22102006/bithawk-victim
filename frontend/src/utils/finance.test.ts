@@ -22,6 +22,21 @@ test('the effective rate discounts every payment back to the amount received', (
   assert.ok(cost.effectiveAnnualRate > cost.advertisedAnnualRate);
 });
 
+test('each hidden cost raises the rate', () => {
+  const cost = calcLoanCost({ principal: 20_000_000, months: 12, flatMonthlyRate: 1.5, upfrontFeeRate: 3 });
+  assert.ok(cost.advertisedAnnualRate < cost.decliningBalanceAnnualRate);
+  assert.ok(cost.decliningBalanceAnnualRate < cost.feeAdjustedAnnualRate);
+  assert.ok(cost.feeAdjustedAnnualRate < cost.effectiveAnnualRate);
+});
+
+test('the last running total returns the money received and the full cost', () => {
+  const cost = calcLoanCost({ principal: 20_000_000, months: 12, flatMonthlyRate: 1.5, upfrontFeeRate: 3 });
+  const last = cost.paidByMonth[11];
+  assert.equal(cost.paidByMonth.length, 12);
+  assert.ok(Math.abs(last.principalPaid - 19_400_000) < 1);
+  assert.ok(Math.abs(last.costPaid - cost.totalCost) < 1);
+});
+
 const debts = [
   { name: 'small, cheap', balance: 8_000_000, annualRate: 18, minPayment: 800_000 },
   { name: 'large, expensive', balance: 30_000_000, annualRate: 34, minPayment: 1_500_000 },

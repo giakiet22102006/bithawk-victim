@@ -25,13 +25,29 @@ export function calcLoanCost({ principal, months, flatMonthlyRate, upfrontFeeRat
   const monthlyPayment = principal / months + principal * (flatMonthlyRate / 100);
   const received = principal * (1 - upfrontFeeRate / 100);
   const monthlyRate = solveMonthlyRate(received, monthlyPayment, months);
+
+  let balance = received;
+  const paidByMonth = Array.from({ length: months }, (_, index) => {
+    balance -= monthlyPayment - balance * monthlyRate;
+    const principalPaid = received - balance;
+    return { principalPaid, costPaid: monthlyPayment * (index + 1) - principalPaid };
+  });
+
   return {
     monthlyPayment,
     totalCost: monthlyPayment * months - received,
     advertisedAnnualRate: flatMonthlyRate * 12,
+    /** Same payments measured on the balance still owed, before counting the upfront fee. */
+    decliningBalanceAnnualRate: solveMonthlyRate(principal, monthlyPayment, months) * 1200,
+    /** The above plus the upfront fee, before monthly compounding. */
+    feeAdjustedAnnualRate: monthlyRate * 1200,
     effectiveAnnualRate: ((1 + monthlyRate) ** 12 - 1) * 100,
+    /** Running totals after each payment, split into money returned and interest plus fees. */
+    paidByMonth,
   };
 }
+
+export type LoanCost = ReturnType<typeof calcLoanCost>;
 
 export interface Debt {
   name: string;
