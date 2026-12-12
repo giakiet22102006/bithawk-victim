@@ -17,7 +17,7 @@ Amounts are whole VND kept in `DOUBLE` columns, because they can exceed a 32-bit
 
 | Email | Shows |
 |-------|-------|
-| `demo@finsight.test` | Five debts of every type: one paid this month, one cleared, an extra payment plan |
+| `finsight@gmail.com` | Five debts of every type: one paid this month, one cleared, an extra payment plan |
 | `canhbao@finsight.test` | An overdue payment and debt payments above 35% of income |
 | `hetno@finsight.test` | Every debt cleared |
 | `moi@finsight.test` | A new account with no debts |

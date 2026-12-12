@@ -10,7 +10,7 @@ import { hashPassword } from '../utils/password.js';
  */
 
 /** Shared by every demo account. Public on purpose, so this script only runs against a local database. */
-const DEMO_PASSWORD = 'FinSight@2026';
+const DEMO_PASSWORD = 'Demo@123';
 
 interface SeedDebt {
   type: DebtType;
@@ -43,7 +43,7 @@ interface SeedAccount {
 
 const ACCOUNTS: SeedAccount[] = [
   {
-    email: 'demo@finsight.test',
+    email: 'finsight@gmail.com',
     name: 'Nguyễn Minh Anh',
     monthlyIncome: 25_000_000,
     extraPayment: 2_000_000,
