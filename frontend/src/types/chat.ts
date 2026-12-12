@@ -10,6 +10,11 @@ export type TopicId = GeneralTopicId | AdvisorTopicId;
 export type Block =
   | { type: 'text'; text: string }
   | { type: 'list'; isOrdered?: boolean; items: string[] }
+  | { type: 'heading'; text: string }
+  /** A tip set apart from the answer. */
+  | { type: 'note'; text: string }
+  | { type: 'fields'; items: { label: string; value: string }[] }
+  | { type: 'code'; title?: string; text: string }
   /** The true-rate statement of one loan, amounts in VND. */
   | { type: 'statement'; loan: RateTerms }
   /** Amounts side by side, largest first, in VND. */

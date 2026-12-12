@@ -70,16 +70,21 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
       </aside>
 
       <section aria-label="Trò chuyện" className="relative flex min-h-0 min-w-0 flex-col">
-        <header className="flex shrink-0 items-center gap-2.75 border-b border-[#eef2fd] py-2.75 pr-3 pl-4.5">
-          <LogoTile className="text-[1.1875rem]" />
+        <header className="flex shrink-0 items-center gap-1 border-b border-[#eef2fd] py-2.75 pr-2 pl-3.5 sm:gap-2.75 sm:pr-3 sm:pl-4.5">
+          <LogoTile className="text-[1.1875rem] max-sm:hidden" />
           <div className="min-w-0 flex-1 leading-snug">
-            <h1 className="type-display text-lg leading-snug">Trợ lý AI</h1>
+            <h1 className="type-display text-lg leading-snug whitespace-nowrap">Trợ lý AI</h1>
             <p className="truncate text-[0.8125rem]">
               {shieldEnabled ? (
-                <span className="font-medium text-[#115e38]">BitHawk Shield ĐANG BẬT</span>
+                <span className="font-medium text-[#115e38]">
+                  <span className="max-sm:hidden">BitHawk </span>Shield đang bật
+                </span>
               ) : (
                 <span className="font-medium text-[#8c1d17]">
-                  Chưa bật Shield<span className="max-sm:hidden"> (chế độ nạn nhân)</span>
+                  <span className="max-sm:hidden">
+                    Chưa bật Shield<span className="lg:max-xl:hidden"> (chế độ nạn nhân)</span>
+                  </span>
+                  <span className="sm:hidden">Shield tắt</span>
                 </span>
               )}
             </p>
@@ -88,8 +93,9 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
             type="button"
             role="switch"
             aria-checked={shieldEnabled}
+            aria-label="BitHawk Shield"
             onClick={() => setShieldEnabled((prev) => !prev)}
-            className={`flex min-h-9.5 cursor-pointer items-center gap-1.75 rounded-xl border px-3 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-200 ${
+            className={`flex min-h-9.5 cursor-pointer items-center gap-1.75 rounded-xl border px-2.5 py-1.5 sm:px-3 text-[0.8125rem] font-semibold transition-colors duration-200 ${
               shieldEnabled
                 ? 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38] hover:bg-[#dff4e8]'
                 : 'border-[#efc3c0] bg-[#fdf1f0] text-[#8c1d17] hover:bg-[#fae2e0]'
@@ -100,7 +106,8 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
             ) : (
               <ShieldOff size={16} strokeWidth={2} aria-hidden />
             )}
-            <span>Shield: {shieldEnabled ? 'BẬT' : 'TẮT'}</span>
+            {/* On a phone the icon, its colour and the line under the title say it. */}
+            <span className="whitespace-nowrap max-sm:hidden">Shield: {shieldEnabled ? 'BẬT' : 'TẮT'}</span>
           </button>
           <SeenNumbers
             debts={debts}

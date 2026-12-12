@@ -31,9 +31,11 @@ const splitWords = (text: string) => text.split(/(?<= )/);
 
 /** Figures, tables and cards appear in one step. */
 const countBlockWords = (block: Block) => {
-  if (block.type !== 'text' && block.type !== 'list') return 1;
-  const texts = block.type === 'text' ? [block.text] : block.items;
-  return texts.reduce((total, text) => total + splitWords(text).length, 0);
+  /* A table arrives a row at a time. */
+  if (block.type === 'fields') return block.items.length;
+  if (block.type === 'list') return block.items.reduce((total, item) => total + splitWords(item).length, 0);
+  if (block.type === 'text' || block.type === 'heading' || block.type === 'note') return splitWords(block.text).length;
+  return 1;
 };
 
 export const countWords = (blocks: Block[]) => blocks.reduce((total, block) => total + countBlockWords(block), 0);
@@ -49,8 +51,13 @@ export function takeWords(blocks: Block[], count: number): Block[] {
   const taken: Block[] = [];
   for (const block of blocks) {
     if (left <= 0) break;
-    if (block.type === 'text') taken.push({ ...block, text: take(block.text) });
-    else if (block.type === 'list') taken.push({ ...block, items: block.items.map(take).filter(Boolean) });
+    if (block.type === 'text' || block.type === 'heading' || block.type === 'note') {
+      taken.push({ ...block, text: take(block.text) });
+    } else if (block.type === 'fields') {
+      const items = block.items.slice(0, left);
+      left -= items.length;
+      taken.push({ ...block, items });
+    } else if (block.type === 'list') taken.push({ ...block, items: block.items.map(take).filter(Boolean) });
     else {
       left -= 1;
       taken.push(block);
@@ -62,7 +69,12 @@ export function takeWords(blocks: Block[], count: number): Block[] {
 const describeBlock = (block: Block) => {
   switch (block.type) {
     case 'text':
+    case 'heading':
+    case 'note':
+    case 'code':
       return block.text;
+    case 'fields':
+      return block.items.map(({ label, value }) => `${label}: ${value}`).join('\n');
     case 'list':
       return block.items.map((item, index) => `${block.isOrdered ? `${index + 1}.` : '-'} ${item}`).join('\n');
     case 'statement':
