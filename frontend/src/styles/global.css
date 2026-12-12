@@ -4,6 +4,9 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
 
+/* Laptops: side-by-side pages with little height to spare. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 820px));
+
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Archivo Variable', 'Be Vietnam Pro', sans-serif;
@@ -17,6 +20,11 @@
   --color-ice: #f1f5fe;
   /* Reserved for one meaning: interest and fees, the money a debt costs you. */
   --color-cost: #f2b04b;
+
+  --color-danger: #b3261e;
+  --color-success: #17734a;
+  --color-field: #b9c8ec;
+  --color-placeholder: #6b789f;
 
   /* Roles, re-assigned per surface by [data-tone] below */
   --color-canvas: #ffffff;
@@ -39,6 +47,34 @@
   --animate-bob: bob 6s ease-in-out infinite alternate;
   --animate-pop: pop 500ms var(--ease-glide);
 
+  /* The success flag, in order of appearance. */
+  --animate-pop-in: pop-in 600ms var(--ease-glide) both;
+  --animate-grow-up: grow-up 400ms 350ms var(--ease-glide) both;
+  --animate-unfurl: unfurl 600ms 600ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+  --animate-tick: tick 350ms 1s ease-out both;
+  --animate-burst: pop-in 700ms 850ms var(--ease-glide) both;
+
+  @keyframes pop-in {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+  }
+  @keyframes grow-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes unfurl {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes tick {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
   @keyframes soar {
     to {
       translate: -1.6rem 1.25rem;
