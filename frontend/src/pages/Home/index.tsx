@@ -1,14 +1,48 @@
-import { useState } from 'react';
-import { chatRequest } from '@/api-requests/chat.requests';
+import { useEffect, useState } from 'react';
+import { useInView } from '@/hooks/useInView';
+import CallToAction from './components/CallToAction';
+import DebtKinds from './components/DebtKinds';
+import Faq from './components/Faq';
+import Hero from './components/Hero';
+import HowItWorks from './components/HowItWorks';
+import Principles from './components/Principles';
+import RepaymentPlan from './components/RepaymentPlan';
+import Solutions from './components/Solutions';
+import TrueCost from './components/TrueCost';
+import WaitingCostDialog from './components/WaitingCostDialog';
+
+const DIALOG_DELAY_MS = 1800;
+
+/** Once per page load, even when the visitor leaves the home page and comes back. */
+let wasDialogShown = false;
 
 export default function Home() {
-  const [reply, setReply] = useState('');
+  const { ref: middleRef, inView: reachedMiddle } = useInView<HTMLDivElement>(0.45);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (!reachedMiddle || wasDialogShown) return;
+    const timer = setTimeout(() => {
+      wasDialogShown = true;
+      setIsDialogOpen(true);
+    }, DIALOG_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [reachedMiddle]);
+
   return (
-    <button
-      className="rounded bg-blue-600 px-4 py-2 text-white"
-      onClick={() => chatRequest('hello').then((r) => setReply(r.reply))}
-    >
-      Test AI {reply}
-    </button>
+    <>
+      <Hero />
+      <DebtKinds />
+      <TrueCost />
+      <Solutions />
+      <div ref={middleRef}>
+        <RepaymentPlan />
+      </div>
+      <HowItWorks />
+      <Principles />
+      <Faq />
+      <CallToAction />
+      {isDialogOpen && <WaitingCostDialog onClose={() => setIsDialogOpen(false)} />}
+    </>
   );
 }
