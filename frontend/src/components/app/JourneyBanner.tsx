@@ -14,7 +14,7 @@ export default function JourneyBanner({ progress, isTall, children }: JourneyBan
     <section
       data-tone="paper"
       className={cn(
-        'shadow-card relative isolate overflow-hidden rounded-[22px] bg-[linear-gradient(#aac7fb,#d3e1fd_44%,#fff1dc)] lg:rounded-[26px]',
+        'shadow-card animate-enter-rise relative isolate overflow-hidden rounded-[22px] [animation-delay:120ms] bg-[linear-gradient(#aac7fb,#d3e1fd_44%,#fff1dc)] lg:rounded-[26px]',
         isTall ? 'min-h-[36.5rem] min-[54rem]:min-h-[32.5rem]' : 'min-h-[33.5rem] min-[54rem]:min-h-88',
       )}
     >

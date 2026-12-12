@@ -18,9 +18,9 @@ export default function Tip({ debts, extraPayment }: { debts: UserDebt[]; extraP
     <section
       data-tone="night"
       aria-label="Gợi ý"
-      className="mt-4.5 flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[22px] bg-[radial-gradient(420px_200px_at_100%_0,#2a51bf,transparent)] p-5 [--color-body:#c4d1f8] sm:flex-nowrap sm:px-6.5 sm:py-5.5"
+      className="animate-enter-rise mt-4.5 flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[22px] bg-[radial-gradient(420px_200px_at_100%_0,#2a51bf,transparent)] p-5 [--color-body:#c4d1f8] sm:flex-nowrap sm:px-6.5 sm:py-5.5 [animation-delay:1050ms]"
     >
-      <IconChip icon={Lightbulb} tone="glass" size="ml" />
+      <IconChip icon={Lightbulb} tone="glass" size="ml" className="animate-wiggle" delay={1900} />
       {extraPayment > 0 ? (
         <p className="min-w-0 flex-1">
           Tháng này nên dồn {formatAmount(extraPayment)} trả thêm vào{' '}

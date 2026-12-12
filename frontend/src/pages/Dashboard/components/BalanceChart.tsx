@@ -60,9 +60,40 @@ export default function BalanceChart({ plan, minimum }: { plan: Plan; minimum: P
             <stop offset="1" stopColor="var(--color-cobalt)" stopOpacity="0" />
           </linearGradient>
           <path d="M0 10H520M0 65H520M0 121H520M0 176H520" stroke="var(--color-line)" />
-          <path d={`${planLine}L0 ${VIEW.bottom}Z`} fill="url(#balance-fill)" />
-          {!isSame && <path d={toLine(minimum)} stroke="#8ea3d6" strokeWidth="2.6" strokeDasharray="1 8" />}
-          <path d={planLine} stroke="var(--color-cobalt)" strokeWidth="3.6" />
+          {/* The plan draws itself, the rest is uncovered behind it, then the debt-free month is marked. */}
+          <path
+            d={`${planLine}L0 ${VIEW.bottom}Z`}
+            fill="url(#balance-fill)"
+            className="animate-enter-wipe [animation-delay:1100ms]"
+          />
+          {!isSame && (
+            <path
+              d={toLine(minimum)}
+              stroke="#8ea3d6"
+              strokeWidth="2.6"
+              strokeDasharray="1 8"
+              className="animate-enter-wipe [animation-delay:1350ms]"
+            />
+          )}
+          <path
+            d={planLine}
+            pathLength={1}
+            strokeDasharray="1"
+            stroke="var(--color-cobalt)"
+            strokeWidth="3.6"
+            className="animate-enter-draw [animation-delay:1100ms]"
+          />
+          {!isEndless && (
+            <circle
+              cx={toX(plan.months)}
+              cy={VIEW.bottom}
+              r="6"
+              fill="var(--color-cost)"
+              stroke="#fff"
+              strokeWidth="2.5"
+              className="animate-enter-pop origin-center [animation-delay:2550ms] [transform-box:fill-box]"
+            />
+          )}
           {hovered !== null && (
             <g transform={`translate(${toX(hovered)})`}>
               <path d={`M0 ${VIEW.top}V${VIEW.bottom}`} stroke="var(--color-night)" strokeOpacity=".35" />
