@@ -3,6 +3,7 @@ import { Mountain } from '@/components/trail/Mountain';
 import TrailFlag from '@/components/trail/TrailFlag';
 import { getTrailPoint, TRAIL_PATH } from '@/components/trail/trailRoute';
 import InView from '@/components/ui/InView';
+import { CLIMB_BACK, CLIMB_FRONT } from '@/constants/scenery';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { formatMonths } from '@/utils/format';
 
@@ -81,11 +82,7 @@ export default function PayoffTrail({ months, payoffs }: PayoffTrailProps) {
         </defs>
 
         <circle cx="1010" cy="330" r="330" fill="url(#trail-glow)" />
-        <RidgeLayers
-          width={WIDTH}
-          height={HEIGHT}
-          layers={[{ seed: 88, base: 600, peak: 330, gap: 210, lit: '#b9cdf8', shade: '#9db8f2', fade: '#eef3fe' }]}
-        />
+        <RidgeLayers {...CLIMB_BACK} />
 
         <Mountain />
         <path d={TRAIL_PATH} fill="none" stroke="#fff" strokeWidth="13" strokeLinecap="round" />
@@ -108,11 +105,7 @@ export default function PayoffTrail({ months, payoffs }: PayoffTrailProps) {
           />
         ))}
 
-        <RidgeLayers
-          width={WIDTH}
-          height={HEIGHT}
-          layers={[{ seed: 17, base: 850, peak: 120, gap: 190, lit: '#ffffff', shade: '#dbe5fb', fade: '#ffffff' }]}
-        />
+        <RidgeLayers {...CLIMB_FRONT} />
       </svg>
     </InView>
   );
