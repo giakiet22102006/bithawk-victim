@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react';
-import Section from '@/components/ui/Section';
+import Container from '@/components/ui/Container';
+import SectionTitle from '@/components/ui/SectionTitle';
 
 const QUESTIONS = [
   {
-    question: 'Vì sao lãi thực cao hơn lãi được quảng cáo?',
+    question: 'Tôi cần chuẩn bị gì để bắt đầu?',
     answer:
-      'Nhiều khoản vay tính lãi trên số tiền ban đầu dù bạn đã trả bớt gốc, và trừ phí ngay khi giải ngân. Lãi thực quy tất cả về cùng một con số theo năm để bạn so sánh các khoản vay với nhau.',
+      'Hợp đồng vay hoặc sao kê mới nhất, trong đó có dư nợ, lãi suất, các loại phí và ngày đến hạn. Nếu chưa rõ khoản phí nào, bạn vẫn tính được, nhưng lãi thực sẽ hiện thấp hơn thực tế.',
   },
   {
     question: 'Nên ưu tiên khoản lãi cao hay khoản nhỏ trước?',
@@ -26,22 +27,25 @@ const QUESTIONS = [
 
 export default function Faq() {
   return (
-    <Section id="cau-hoi" title="Câu hỏi thường gặp">
-      <div className="border-line divide-line divide-y border-y">
-        {QUESTIONS.map(({ question, answer }) => (
-          <details key={question} className="group">
-            <summary className="text-ink flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
-              {question}
-              <Plus
-                size={20}
-                aria-hidden
-                className="text-accent shrink-0 transition-transform duration-200 group-open:rotate-45"
-              />
-            </summary>
-            <p className="max-w-[70ch] pb-6">{answer}</p>
-          </details>
-        ))}
-      </div>
-    </Section>
+    <section id="cau-hoi" data-tone="ice" aria-labelledby="cau-hoi-title" className="py-20 sm:py-28">
+      <Container className="grid gap-x-16 gap-y-10 lg:grid-cols-[22rem_1fr]">
+        <SectionTitle id="cau-hoi-title">Câu hỏi thường gặp</SectionTitle>
+        <div className="border-line divide-line divide-y border-y">
+          {QUESTIONS.map(({ question, answer }, index) => (
+            <details key={question} className="group" open={index === 0}>
+              <summary className="text-ink flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                {question}
+                <Plus
+                  size={22}
+                  aria-hidden
+                  className="text-accent shrink-0 transition-transform duration-200 group-open:rotate-45"
+                />
+              </summary>
+              <p className="max-w-[70ch] pb-7">{answer}</p>
+            </details>
+          ))}
+        </div>
+      </Container>
+    </section>
   );
 }

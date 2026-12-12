@@ -1,5 +1,6 @@
 import { Calculator, KeyRound, UserCheck } from 'lucide-react';
 import Container from '@/components/ui/Container';
+import SectionTitle from '@/components/ui/SectionTitle';
 
 const PRINCIPLES = [
   {
@@ -21,22 +22,17 @@ const PRINCIPLES = [
 
 export default function Principles() {
   return (
-    <section aria-labelledby="nguyen-tac" className="bg-ink py-18 text-[#b9c5d8] sm:py-24">
-      <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <h2
-          id="nguyen-tac"
-          className="text-[1.75rem] leading-tight tracking-tight text-white sm:text-4xl sm:leading-tight"
-        >
+    <section data-tone="sky" aria-labelledby="nguyen-tac" className="py-20 sm:py-28">
+      <Container>
+        <SectionTitle id="nguyen-tac" className="max-w-6xl sm:text-6xl sm:leading-[1.15]">
           Số liệu tài chính là của bạn, quyết định cũng vậy
-        </h2>
-        <ul className="divide-y divide-white/15 border-y border-white/15">
+        </SectionTitle>
+        <ul className="mt-14 grid gap-10 sm:mt-20 md:grid-cols-3 lg:gap-14">
           {PRINCIPLES.map(({ icon: Icon, title, description }) => (
-            <li key={title} className="flex gap-5 py-6">
-              <Icon size={22} strokeWidth={1.75} aria-hidden className="mt-1 shrink-0 text-white" />
-              <div>
-                <h3 className="text-lg text-white">{title}</h3>
-                <p className="mt-1.5">{description}</p>
-              </div>
+            <li key={title}>
+              <Icon size={36} strokeWidth={1.5} aria-hidden className="text-ink" />
+              <h3 className="mt-5 text-xl">{title}</h3>
+              <p className="mt-2.5">{description}</p>
             </li>
           ))}
         </ul>
