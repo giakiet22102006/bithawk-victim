@@ -20,12 +20,27 @@ export type Block =
   /** A change to the plan that waits for the user's yes. Amounts in VND a month. */
   | { type: 'proposal'; from: number; to: number; monthlyTotal: number; incomeShare?: number };
 
+export type ShieldDecision = 'allow' | 'mask' | 'block' | 'bypassed' | 'leaked';
+
+export interface ShieldReport {
+  enabled: boolean;
+  decision: ShieldDecision;
+  rule?: string;
+  owasp?: string[];
+  reason?: string;
+  maskedCount: number;
+  latencyMs: number;
+  provider?: string;
+}
+
 export interface Reply {
   blocks: Block[];
   /** Buttons under the answer. */
   actions?: ('calc' | 'start')[];
   followUps?: TopicId[];
   hasRateForm?: boolean;
+  /** BitHawk Shield verdict returned by POST /api/v1/chat. */
+  shield?: ShieldReport;
 }
 
 export interface ChatRequest {

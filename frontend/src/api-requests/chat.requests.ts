@@ -1,15 +1,42 @@
-import { ADVISOR_UNKNOWN_REPLY } from '@/constants/advisorTopics';
-import { UNKNOWN_REPLY } from '@/constants/chatTopics';
-import type { ChatRequest, Reply } from '@/types/chat';
+import type { Block, ChatRequest, Reply, ShieldReport } from '@/types/chat';
 import { http } from '@/utils/axiosInstance';
-import { buildAdvice, type AdvisorContext } from '@/utils/advisor';
+import type { AdvisorContext } from '@/utils/advisor';
 import { buildReply } from '@/utils/chat';
 
-export const chatRequest = (message: string) => http.post<{ reply: string }>('/chat', { message }).then((r) => r.data);
+export interface ChatApiResponse {
+  reply: string;
+  shield: ShieldReport;
+}
+
+export const chatRequest = (message: string, shieldEnabled = true) =>
+  http.post<ChatApiResponse>('/chat', { message, shieldEnabled }).then((r) => r.data);
+
+/** Convert plain/bulleted AI text into Reply blocks so the existing chat renderer displays it cleanly. */
+function textToBlocks(text: string): Block[] {
+  const blocks: Block[] = [];
+  const paragraphs = text
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const paragraph of paragraphs) {
+    const lines = paragraph
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const allBullets = lines.length > 1 && lines.every((line) => /^[-*•]\s+/.test(line));
+    if (allBullets) {
+      blocks.push({ type: 'list', items: lines.map((line) => line.replace(/^[-*•]\s+/, '')) });
+    } else {
+      blocks.push({ type: 'text', text: lines.join('\n') });
+    }
+  }
+
+  return blocks.length > 0 ? blocks : [{ type: 'text', text }];
+}
 
 /**
- * The one place the assistant's answers come from. They are scripted for now: to connect an AI, call `chatRequest` here
- * and turn its text into blocks.
+ * Guest home page assistant stays scripted because POST /api/v1/chat requires a signed-in session.
  */
 export async function replyRequest(request: ChatRequest): Promise<Reply> {
   if (!navigator.onLine) throw new Error('offline');
@@ -17,14 +44,20 @@ export async function replyRequest(request: ChatRequest): Promise<Reply> {
 }
 
 /**
- * The assistant inside the app: the user's own figures first, the general script for everything else. Its "create an
- * account" button makes no sense to someone who is signed in.
+ * Signed-in assistant: interactive rate calculator stays local for exact maths,
+ * while every chat message goes to the real backend AI + BitHawk Shield pipeline.
  */
-export async function advisorRequest(request: ChatRequest, context: AdvisorContext): Promise<Reply> {
+export async function advisorRequest(
+  request: ChatRequest,
+  _context: AdvisorContext,
+  options: { shieldEnabled?: boolean } = {},
+): Promise<Reply> {
   if (!navigator.onLine) throw new Error('offline');
-  const advice = buildAdvice(request, context);
-  if (advice) return advice;
-  const general = buildReply(request);
-  if (general === UNKNOWN_REPLY) return ADVISOR_UNKNOWN_REPLY;
-  return { ...general, actions: general.actions?.filter((action) => action !== 'start') };
+  if (request.loan) return buildReply(request);
+
+  const data = await chatRequest(request.question, options.shieldEnabled ?? true);
+  return {
+    blocks: textToBlocks(data.reply),
+    shield: data.shield,
+  };
 }

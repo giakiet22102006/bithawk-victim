@@ -6,7 +6,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: bithawk
       MYSQL_DATABASE: bithawk_victim
-    ports: ["127.0.0.1:3306:3306"]
+    ports: ["127.0.0.1:3307:3306"]
     volumes: [mysql_data:/var/lib/mysql]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pbithawk"]
@@ -18,14 +18,14 @@ services:
     container_name: bithawk-victim-phpmyadmin
     restart: unless-stopped
     environment: { PMA_HOST: mysql, PMA_USER: root, PMA_PASSWORD: bithawk }
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:8081:80"]
     depends_on: [mysql]
 
   redis:
     image: redis:alpine
     container_name: bithawk-victim-redis
     restart: unless-stopped
-    ports: ["127.0.0.1:6379:6379"]
+    ports: ["127.0.0.1:6380:6379"]
 
 volumes:
   mysql_data:

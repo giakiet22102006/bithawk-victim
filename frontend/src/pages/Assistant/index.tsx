@@ -1,4 +1,4 @@
-import { History, SquarePen, WifiOff } from 'lucide-react';
+import { History, ShieldCheck, ShieldOff, SquarePen, WifiOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { advisorRequest } from '@/api-requests/chat.requests';
 import ChatComposer from '@/components/chat/ChatComposer';
@@ -25,10 +25,11 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
   const isOnline = useOnline();
   const { updateSettings } = useDebtActions();
   const { extraPayment, monthlyIncome } = user;
+  const [shieldEnabled, setShieldEnabled] = useState(false);
   const chat = useChat(getChatKeys(user.id).assistant, {
-    reply: (request) => advisorRequest(request, { debts, extraPayment, monthlyIncome, today }),
+    reply: (request) => advisorRequest(request, { debts, extraPayment, monthlyIncome, today }, { shieldEnabled }),
     onAccept: (amount) => updateSettings({ extraPayment: amount }),
-    thinkingLabel: 'Đang xem số liệu của bạn',
+    thinkingLabel: shieldEnabled ? 'BitHawk Shield đang kiểm tra & xử lý' : 'Trợ lý AI đang xử lý (không có Shield)',
   });
   const input = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState('');
@@ -74,9 +75,33 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
           <div className="min-w-0 flex-1 leading-snug">
             <h1 className="type-display text-lg leading-snug">Trợ lý AI</h1>
             <p className="truncate text-[0.8125rem]">
-              Theo kịch bản<span className="max-sm:hidden">, từ số liệu của bạn</span>
+              {shieldEnabled ? (
+                <span className="font-medium text-[#115e38]">BitHawk Shield ĐANG BẬT</span>
+              ) : (
+                <span className="font-medium text-[#8c1d17]">
+                  Chưa bật Shield<span className="max-sm:hidden"> (chế độ nạn nhân)</span>
+                </span>
+              )}
             </p>
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={shieldEnabled}
+            onClick={() => setShieldEnabled((prev) => !prev)}
+            className={`flex min-h-9.5 cursor-pointer items-center gap-1.75 rounded-xl border px-3 py-1.5 text-[0.8125rem] font-semibold transition-colors duration-200 ${
+              shieldEnabled
+                ? 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38] hover:bg-[#dff4e8]'
+                : 'border-[#efc3c0] bg-[#fdf1f0] text-[#8c1d17] hover:bg-[#fae2e0]'
+            }`}
+          >
+            {shieldEnabled ? (
+              <ShieldCheck size={16} strokeWidth={2} aria-hidden />
+            ) : (
+              <ShieldOff size={16} strokeWidth={2} aria-hidden />
+            )}
+            <span>Shield: {shieldEnabled ? 'BẬT' : 'TẮT'}</span>
+          </button>
           <SeenNumbers
             debts={debts}
             extraPayment={extraPayment}
