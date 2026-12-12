@@ -10,3 +10,9 @@
 - Dashboard entrances are CSS animations named `animate-enter-*` in `styles/global.css`, plus `useCountUp` for numbers and the hawk's climb. Both wait while the splash screen covers the page (`hooks/useIntro.ts`).
 - Visitors who ask for reduced motion get a short, still splash and no entrances.
 - The sign-in form starts with the seeded demo account. Set `DEMO_ACCOUNT` in `frontend/src/constants/demo.ts` to null before putting the app where real users are.
+
+## Menu and sample pages
+
+- The menu is `components/app/navItems.ts`. On phones and tablets, entries without `isTab` sit under "Thêm".
+- Entries without a page yet open `pages/ComingSoon`.
+- Chi tiêu và ví (`pages/Spending`) has no backend. Income, living costs and wallets are sample data from `utils/spendingMock.ts`, answered by `api-requests/spending.requests.ts`; replace that function when the API exists. Debt payments and what is still due come from the user's real debts.
