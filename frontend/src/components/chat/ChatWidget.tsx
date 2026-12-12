@@ -6,6 +6,7 @@ import { SITE_NAME } from '@/constants/site';
 import { useUser } from '@/hooks/useAuth';
 import { useChat } from '@/hooks/useChat';
 import { getGivenName } from '@/utils/authRules';
+import { getChatKeys } from '@/utils/chatStorage';
 import ChatPanel from './ChatPanel';
 
 const TEASER_DELAY_MS = 1500;
@@ -99,7 +100,7 @@ export default function ChatWidget() {
   return (
     <Assistant
       key={user?.id ?? 'guest'}
-      storageKey={`finsight_chat:${user?.id ?? 'guest'}`}
+      storageKey={getChatKeys(user?.id ?? 'guest').widget}
       userName={user ? getGivenName(user.name) : undefined}
     />
   );

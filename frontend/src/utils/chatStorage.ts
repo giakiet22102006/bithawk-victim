@@ -2,6 +2,12 @@ import type { ChatMessage, Conversation } from '../types/chat';
 
 const MAX_SAVED = 30;
 
+/** Where an account's two chats are kept: the one on the home page and the assistant in the app. */
+export const getChatKeys = (userId: string) => ({
+  widget: `finsight_chat:${userId}`,
+  assistant: `finsight_advisor:${userId}`,
+});
+
 const isConversation = (value: unknown): value is Conversation => {
   const chat = value as Partial<Conversation> | null;
   return typeof chat?.id === 'string' && typeof chat.title === 'string' && Array.isArray(chat.messages);

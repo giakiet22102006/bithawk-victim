@@ -16,6 +16,7 @@ import { useToday } from '@/hooks/useToday';
 import type { AuthUser } from '@/types/auth';
 import type { UserDebt } from '@/types/debt';
 import { getGivenName } from '@/utils/authRules';
+import { getChatKeys } from '@/utils/chatStorage';
 import SeenNumbers from './components/SeenNumbers';
 import Welcome from './components/Welcome';
 
@@ -24,7 +25,7 @@ function Advisor({ user, debts }: { user: AuthUser; debts: UserDebt[] }) {
   const isOnline = useOnline();
   const { updateSettings } = useDebtActions();
   const { extraPayment, monthlyIncome } = user;
-  const chat = useChat(`finsight_advisor:${user.id}`, {
+  const chat = useChat(getChatKeys(user.id).assistant, {
     reply: (request) => advisorRequest(request, { debts, extraPayment, monthlyIncome, today }),
     onAccept: (amount) => updateSettings({ extraPayment: amount }),
     thinkingLabel: 'Đang xem số liệu của bạn',
