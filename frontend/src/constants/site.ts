@@ -4,6 +4,8 @@ export const PATHS = {
   home: '/',
   login: '/login',
   register: '/register',
+  dashboard: '/dashboard',
+  debts: '/debts',
   terms: '/terms',
   privacy: '/privacy',
 } as const;
