@@ -27,7 +27,7 @@ export default function DueMenu({ items }: { items: MonthItem[] }) {
       }
     >
       <h2 className="text-ink px-2.5 pt-2 pb-1.5 text-sm font-semibold">Kỳ sắp đến hạn</h2>
-      {items.length === 0 && <p className="px-2.5 pb-2 text-sm">Tháng này bạn đã trả xong.</p>}
+      {items.length === 0 && <p className="px-2.5 pb-2 text-sm">Tháng này không còn khoản nào phải trả.</p>}
       <ul>
         {items.map(({ debt, due, amount }) => (
           <li key={debt.id}>
