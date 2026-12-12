@@ -8,12 +8,12 @@ Prerequisites: **Node.js LTS**, **Python 3.11+**, **Docker Desktop (running)**, 
 
 ```bash
 npm run setup   # checks prerequisites, creates .env files, installs everything, starts DB, syncs schema
-npm run dev     # starts Docker services + frontend :5173, backend :4000, AI :8000
+npm run dev     # starts Docker services + frontend :5174, backend :4001, AI :8001
 ```
 
 - If `setup` prints `MISSING: <tool>`, install that tool, then re-run `npm run setup`.
-- Never hand-write `.env`: `setup` copies `backend/.env.example` and `ai/.env.example`. Put AI provider keys in `ai/.env`.
-- URLs: app http://localhost:5173 - API docs http://localhost:8000/docs - phpMyAdmin http://localhost:8080
+- Never hand-write `.env`: `setup` copies `backend/.env.example` and `ai/.env.example`. Put AI provider keys in `ai/.env` (supports Ollama, Anthropic Claude, or Gemini; falls back to a local demo engine when empty).
+- URLs: app http://localhost:5174 - API docs http://localhost:8001/docs - phpMyAdmin http://localhost:8081 (offset by +1 so it runs cleanly beside BitHawk on :5173/:4000/:8000/:3306)
 - Change DB: edit `backend/prisma/schema.prisma`, then `npm run db:push`.
 - API base path: `/api/v1` (e.g. `POST /api/v1/chat`, `GET /api/v1/health`).
 - Demo accounts and data: `npm run db:seed` (see `docs/database.md`).
