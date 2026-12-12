@@ -9,6 +9,7 @@ Prerequisites: **Node.js LTS**, **Python 3.11+**, **Docker Desktop (running)**, 
 ```bash
 npm run setup   # checks prerequisites, creates .env files, installs everything, starts DB, syncs schema
 npm run dev     # starts Docker services + frontend :5174, backend :4001, AI :8001
+npm run bithawk # just for show: the BITHAWK banner and a flock of hawks in your terminal (q quits)
 ```
 
 - If `setup` prints `MISSING: <tool>`, install that tool, then re-run `npm run setup`.
