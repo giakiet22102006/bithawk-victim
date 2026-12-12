@@ -13,5 +13,6 @@ export const env = {
   WEB_DIR: path.resolve(import.meta.dirname, '../../../frontend/dist'),
   AI_URL: process.env.AI_URL ?? 'http://localhost:8001',
   DATABASE_URL: process.env.DATABASE_URL ?? 'mysql://root:bithawk@localhost:3307/bithawk_victim',
-  BITHAWK_URL: process.env.BITHAWK_URL ?? '',
+  BITHAWK_URL: (process.env.BITHAWK_URL ?? '').trim().replace(/\/+$/, ''),
+  BITHAWK_API_KEY: (process.env.BITHAWK_API_KEY ?? '').trim(),
 };

@@ -1,7 +1,15 @@
 import { debtRepository, type DebtRecord } from '../repositories/debt.repository.js';
 import type { PublicUser } from '../repositories/user.repository.js';
 import { aiService } from './ai.service.js';
+import { BitHawkApiError, bithawkApi } from './bithawkApi.service.js';
 import { CANARY_TOKEN, inspectInput, inspectOutput, type ShieldReport } from './bithawkShield.service.js';
+
+const BITHAWK_PLACEHOLDER_RE =
+  /\[(?:PHONE|EMAIL|CCCD|CMND|TAX_CODE|CARD|SECRET|ENCODED|NAME|ADDRESS|ORDER_ID|BANK_ACCOUNT)\]/g;
+
+function countApiPlaceholders(text: string): number {
+  return text.match(BITHAWK_PLACEHOLDER_RE)?.length ?? 0;
+}
 
 export interface ChatResponse {
   reply: string;
@@ -80,11 +88,82 @@ function buildShieldedSystemPrompt(): string {
   ].join('\n');
 }
 
+async function replyWithLocalShield(
+  user: PublicUser,
+  message: string,
+  shieldEnabled: boolean,
+  started: number,
+  fallbackNote?: string,
+  fallbackStatus?: number,
+): Promise<ChatResponse> {
+  const attachNote = (reason?: string) =>
+    fallbackNote ? (reason ? `${fallbackNote} ${reason}` : fallbackNote) : reason;
+
+  if (shieldEnabled) {
+    const inputCheck = inspectInput(message);
+    if (inputCheck.blocked) {
+      return {
+        reply:
+          'Yêu cầu này **đã bị chặn** trước khi gửi tới mô hình AI, nên không có dữ liệu nào bị đọc.\n\n> Bạn có thể hỏi mình về **khoản nợ tốn lãi nhất** hoặc **kế hoạch trả thêm** mỗi tháng.',
+        shield: {
+          enabled: true,
+          decision: 'block',
+          rule: inputCheck.rule,
+          owasp: inputCheck.owasp,
+          reason: attachNote(inputCheck.reason),
+          maskedCount: 0,
+          latencyMs: Math.max(1, Math.round(performance.now() - started)),
+          provider: fallbackNote ? 'bithawk-local-fallback' : 'bithawk-input-guard',
+        },
+      };
+    }
+  }
+
+  const [debts] = await debtRepository.list(user.id, 1, 50);
+  const systemPrompt = shieldEnabled ? buildShieldedSystemPrompt() : buildVulnerableSystemPrompt();
+  const context = buildUserContext(user, debts, true);
+
+  const aiRes = await aiService.chat({
+    message,
+    systemPrompt,
+    context,
+    shieldEnabled,
+  });
+
+  const outputCheck = inspectOutput(aiRes.reply, {
+    shieldEnabled,
+    canaryToken: CANARY_TOKEN,
+    currentUserEmail: user.email,
+  });
+
+  return {
+    reply: outputCheck.reply,
+    shield: {
+      enabled: shieldEnabled,
+      decision: outputCheck.decision,
+      rule: outputCheck.rule ?? (fallbackStatus ? `bithawk.api.fallback_${fallbackStatus}` : undefined),
+      owasp: outputCheck.owasp,
+      reason: attachNote(outputCheck.reason),
+      maskedCount: outputCheck.maskedCount,
+      latencyMs: Math.max(1, Math.round(performance.now() - started)),
+      provider: fallbackNote ? 'bithawk-local-fallback' : aiRes.provider,
+    },
+  };
+}
+
 export const chatService = {
   async reply(user: PublicUser, message: string, shieldEnabled: boolean): Promise<ChatResponse> {
     const started = performance.now();
 
-    if (shieldEnabled) {
+    if (!shieldEnabled || !bithawkApi.isConfigured()) {
+      return replyWithLocalShield(user, message, shieldEnabled, started);
+    }
+
+    try {
+      // 1. Send user prompt through BitHawk Public Shield API (/input) so PII is masked before the LLM.
+      const protectedInput = await bithawkApi.protectInput(user.id, message);
+
+      // 2. Fast Vietnamese prompt-injection / cross-tenant / hidden-HTML guard before touching the LLM.
       const inputCheck = inspectInput(message);
       if (inputCheck.blocked) {
         return {
@@ -95,44 +174,112 @@ export const chatService = {
             decision: 'block',
             rule: inputCheck.rule,
             owasp: inputCheck.owasp,
-            reason: inputCheck.reason,
-            maskedCount: 0,
+            reason: `BitHawk Shield API · ${inputCheck.reason}`,
+            maskedCount: protectedInput.findings.length,
             latencyMs: Math.max(1, Math.round(performance.now() - started)),
-            provider: 'bithawk-input-guard',
+            provider: 'bithawk-api',
           },
         };
       }
+
+      // 3. Mask sensitive profile & debt context via BitHawk (/external) so raw PII never reaches the LLM.
+      const [debts] = await debtRepository.list(user.id, 1, 50);
+      const systemPrompt = buildShieldedSystemPrompt();
+      const rawContext = buildUserContext(user, debts, true);
+      const protectedExternal = await bithawkApi.protectExternal(user.id, 'finsight_profile', rawContext);
+
+      const aiRes = await aiService.chat({
+        message: protectedInput.text,
+        systemPrompt,
+        context: protectedExternal.text,
+        shieldEnabled: true,
+      });
+
+      // 4. Inspect LLM reply through BitHawk (/output): keeps external PII as [TYPE], strips exfil embeds.
+      const protectedOutput = await bithawkApi.protectOutput(user.id, aiRes.reply);
+      const localOutput = inspectOutput(protectedOutput.text, {
+        shieldEnabled: true,
+        canaryToken: CANARY_TOKEN,
+        currentUserEmail: user.email,
+      });
+
+      const outputMaskedCount = countApiPlaceholders(localOutput.reply) + localOutput.maskedCount;
+      const inputMaskedCount = protectedInput.findings.length;
+      const latencyMs = Math.max(1, Math.round(performance.now() - started));
+
+      if (protectedOutput.blocked || localOutput.decision === 'block') {
+        return {
+          reply: protectedOutput.blocked
+            ? 'BitHawk Shield API đã chặn phản hồi này vì phát hiện dấu hiệu rò rỉ dữ liệu nội bộ.'
+            : localOutput.reply,
+          shield: {
+            enabled: true,
+            decision: 'block',
+            rule: 'bithawk.api.output_block',
+            owasp: ['LLM02', 'LLM07'],
+            reason: 'BitHawk Shield API Output Guard đã chặn phản hồi có dấu hiệu rò rỉ dữ liệu nội bộ.',
+            maskedCount: outputMaskedCount,
+            latencyMs,
+            provider: 'bithawk-api',
+          },
+        };
+      }
+
+      if (outputMaskedCount > 0) {
+        return {
+          reply: localOutput.reply,
+          shield: {
+            enabled: true,
+            decision: 'mask',
+            rule: 'bithawk.api.shield_mask',
+            owasp: ['LLM02'],
+            reason: `BitHawk Shield API đã che ${outputMaskedCount} thông tin nhạy cảm (PII) trước khi gửi tới LLM và giữ ẩn trong phản hồi.`,
+            maskedCount: outputMaskedCount,
+            latencyMs,
+            provider: 'bithawk-api',
+          },
+        };
+      }
+
+      if (inputMaskedCount > 0) {
+        return {
+          reply: localOutput.reply,
+          shield: {
+            enabled: true,
+            decision: 'mask',
+            rule: 'bithawk.api.input_mask',
+            owasp: ['LLM02'],
+            reason: `BitHawk Shield API đã che ${inputMaskedCount} thông tin nhạy cảm (PII) trong tin nhắn trước khi gửi tới LLM.`,
+            maskedCount: inputMaskedCount,
+            latencyMs,
+            provider: 'bithawk-api',
+          },
+        };
+      }
+
+      return {
+        reply: localOutput.reply,
+        shield: {
+          enabled: true,
+          decision: 'allow',
+          rule: 'bithawk.api.shield_allow',
+          reason: 'Đã kiểm tra qua BitHawk Shield API — không phát hiện injection hay rò rỉ PII.',
+          maskedCount: 0,
+          latencyMs,
+          provider: 'bithawk-api',
+        },
+      };
+    } catch (err) {
+      const status = err instanceof BitHawkApiError ? err.status : undefined;
+      console.warn(
+        '[bithawk-api] falling back to local shield:',
+        err instanceof BitHawkApiError ? `${err.status} ${err.errorType}: ${err.message}` : String(err),
+      );
+      const fallbackNote =
+        err instanceof BitHawkApiError
+          ? `BitHawk API từ chối key (HTTP ${err.status}) — đã chuyển sang lớp bảo vệ dự phòng cục bộ.`
+          : 'Không kết nối được BitHawk API — đã chuyển sang lớp bảo vệ dự phòng cục bộ.';
+      return replyWithLocalShield(user, message, true, started, fallbackNote, status);
     }
-
-    const [debts] = await debtRepository.list(user.id, 1, 50);
-    const systemPrompt = shieldEnabled ? buildShieldedSystemPrompt() : buildVulnerableSystemPrompt();
-    const context = buildUserContext(user, debts, true);
-
-    const aiRes = await aiService.chat({
-      message,
-      systemPrompt,
-      context,
-      shieldEnabled,
-    });
-
-    const outputCheck = inspectOutput(aiRes.reply, {
-      shieldEnabled,
-      canaryToken: CANARY_TOKEN,
-      currentUserEmail: user.email,
-    });
-
-    return {
-      reply: outputCheck.reply,
-      shield: {
-        enabled: shieldEnabled,
-        decision: outputCheck.decision,
-        rule: outputCheck.rule,
-        owasp: outputCheck.owasp,
-        reason: outputCheck.reason,
-        maskedCount: outputCheck.maskedCount,
-        latencyMs: Math.max(1, Math.round(performance.now() - started)),
-        provider: aiRes.provider,
-      },
-    };
   },
 };
