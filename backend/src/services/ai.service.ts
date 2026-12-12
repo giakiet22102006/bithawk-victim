@@ -19,6 +19,24 @@ async function callAI<T>(path: string, body: unknown): Promise<T> {
   }
 }
 
+export interface AiChatInput {
+  message: string;
+  systemPrompt: string;
+  context: string;
+  shieldEnabled: boolean;
+}
+
+export interface AiChatOutput {
+  reply: string;
+  provider: string;
+}
+
 export const aiService = {
-  chat: (message: string) => callAI<{ reply: string }>('/chat', { message }),
+  chat: ({ message, systemPrompt, context, shieldEnabled }: AiChatInput) =>
+    callAI<AiChatOutput>('/chat', {
+      message,
+      system_prompt: systemPrompt,
+      context,
+      shield_enabled: shieldEnabled,
+    }),
 };
