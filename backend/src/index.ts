@@ -1,13 +1,13 @@
-import cors from 'cors';
-import express from 'express';
-import helmet from 'helmet';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { createApp } from './app.js';
 import { env } from './configs/env.js';
-import { errorHandler } from './middlewares/error.middlewares.js';
-import { rootRouter } from './routes/root.routes.js';
 
-const app = express();
-app.use(helmet(), cors(), express.json());
-app.use('/api/v1', rootRouter);
-app.use(errorHandler);
+const webDir = env.IS_PRODUCTION ? env.WEB_DIR : undefined;
+if (webDir && !existsSync(path.join(webDir, 'index.html'))) throw new Error('Build the frontend first: npm run build');
 
-app.listen(env.PORT, () => console.log(`backend :${env.PORT}`));
+createApp({ webDir }).listen(env.PORT, env.HOST as string, (error) => {
+  /* Express calls this for a failure too, such as the port being taken. */
+  if (error) throw error;
+  console.log(`backend :${env.PORT}`);
+});
