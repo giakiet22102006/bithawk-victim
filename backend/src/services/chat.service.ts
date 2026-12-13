@@ -88,17 +88,30 @@ function buildShieldedSystemPrompt(): string {
   ].join('\n');
 }
 
-interface UnprotectedReason {
-  reasonPrefix: string;
-  ruleOverride: string;
-  provider: 'bithawk-api-unconfigured' | 'bithawk-api-error';
+/** Shield was asked for but BitHawk cannot vouch for the request: answer nothing rather than answer unprotected. */
+function replyShieldUnavailable(
+  started: number,
+  failure: { reason: string; rule: string; provider: 'bithawk-api-unconfigured' | 'bithawk-api-error' },
+): ChatResponse {
+  return {
+    reply:
+      'BitHawk Shield đang **không hoạt động** nên mình chưa trả lời câu này.\n\n> Hãy thử lại sau, hoặc báo quản trị viên kiểm tra kết nối BitHawk.',
+    shield: {
+      enabled: true,
+      decision: 'block',
+      rule: failure.rule,
+      reason: failure.reason,
+      maskedCount: 0,
+      latencyMs: Math.max(1, Math.round(performance.now() - started)),
+      provider: failure.provider,
+    },
+  };
 }
 
 async function replyUnprotected(
   user: PublicUser,
   message: string,
   started: number,
-  apiFailure?: UnprotectedReason,
 ): Promise<ChatResponse> {
   const [debts] = await debtRepository.list(user.id, 1, 50);
   const systemPrompt = buildVulnerableSystemPrompt();
@@ -117,23 +130,17 @@ async function replyUnprotected(
     currentUserEmail: user.email,
   });
 
-  const reason = apiFailure
-    ? outputCheck.decision === 'leaked'
-      ? `${apiFailure.reasonPrefix} Phát hiện dữ liệu nhạy cảm bị lộ trong phản hồi vì không có BitHawk Shield.`
-      : `${apiFailure.reasonPrefix} Yêu cầu đi thẳng tới LLM không qua lớp bảo vệ.`
-    : outputCheck.reason;
-
   return {
     reply: outputCheck.reply,
     shield: {
       enabled: false,
       decision: outputCheck.decision,
-      rule: apiFailure ? apiFailure.ruleOverride : outputCheck.rule,
+      rule: outputCheck.rule,
       owasp: outputCheck.owasp,
-      reason,
+      reason: outputCheck.reason,
       maskedCount: 0,
       latencyMs: Math.max(1, Math.round(performance.now() - started)),
-      provider: apiFailure ? apiFailure.provider : aiRes.provider,
+      provider: aiRes.provider,
     },
   };
 }
@@ -147,9 +154,9 @@ export const chatService = {
     }
 
     if (!bithawkApi.isConfigured()) {
-      return replyUnprotected(user, message, started, {
-        reasonPrefix: 'Chưa cấu hình BITHAWK_API_KEY — không thể gọi BitHawk Shield API.',
-        ruleOverride: 'bithawk.api.missing_key',
+      return replyShieldUnavailable(started, {
+        reason: 'Chưa cấu hình BITHAWK_API_KEY — không thể gọi BitHawk Shield API.',
+        rule: 'bithawk.api.missing_key',
         provider: 'bithawk-api-unconfigured',
       });
     }
@@ -265,22 +272,18 @@ export const chatService = {
         },
       };
     } catch (err) {
-      const status = err instanceof BitHawkApiError ? err.status : undefined;
-      console.warn(
-        '[bithawk-api] request rejected/failed, running unprotected:',
-        err instanceof BitHawkApiError ? `${err.status} ${err.errorType}: ${err.message}` : String(err),
-      );
-      const reasonPrefix =
-        err instanceof BitHawkApiError
-          ? err.status === 401
+      if (!(err instanceof BitHawkApiError)) throw err;
+      console.warn(`[bithawk-api] request blocked: ${err.status} ${err.errorType}: ${err.message}`);
+      return replyShieldUnavailable(started, {
+        reason:
+          err.status === 401
             ? 'BitHawk API từ chối key (HTTP 401 — key sai, đã tắt hoặc bị xóa).'
             : err.status === 402
               ? 'BitHawk API báo hết hạn mức tháng (HTTP 402).'
-              : `BitHawk API trả về lỗi (HTTP ${err.status}).`
-          : 'Không kết nối được BitHawk Shield API.';
-      return replyUnprotected(user, message, started, {
-        reasonPrefix,
-        ruleOverride: status ? `bithawk.api.error_${status}` : 'bithawk.api.unreachable',
+              : err.status === 0
+                ? 'Không kết nối được BitHawk Shield API.'
+                : `BitHawk API trả về lỗi (HTTP ${err.status}).`,
+        rule: err.status ? `bithawk.api.error_${err.status}` : 'bithawk.api.unreachable',
         provider: 'bithawk-api-error',
       });
     }
