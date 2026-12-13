@@ -115,3 +115,16 @@ test('throws typed BitHawkApiError when API key is rejected (401)', async () => 
     },
   );
 });
+
+test('reports an unreachable server or a non-JSON answer as BitHawkApiError', async () => {
+  const fetchFns = [
+    async () => {
+      throw new TypeError('fetch failed');
+    },
+    async () => new Response('<!doctype html>', { status: 200 }),
+  ];
+  for (const fetchFn of fetchFns) {
+    const client = createBitHawkApiClient({ baseUrl: 'http://x', apiKey: 'k', fetchFn: fetchFn as typeof fetch });
+    await assert.rejects(() => client.protectInput('user-1', 'hello'), BitHawkApiError);
+  }
+});
