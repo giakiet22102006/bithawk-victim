@@ -94,7 +94,7 @@ Trong dự án này, FinSight còn đóng vai **ứng dụng "nạn nhân"**: tr
 | **Che dữ liệu** | Ẩn CCCD, số điện thoại, số thẻ, email trong câu trả lời | LLM02 |
 
 > [!NOTE]
-> Shield ở đây là bản viết lại ngay trong repo ([`bithawkShield.service.ts`](backend/src/services/bithawkShield.service.ts)), mô phỏng `@bithawk/shield`. Khi bật, prompt gửi cho AI cũng không còn chứa dữ liệu nội bộ.
+> Shield ở đây là bản viết lại ngay trong repo ([`bithawkShield.service.ts`](backend/src/services/bithawkShield.service.ts)), mô phỏng `@bithawk/shield`. Bật Shield cần `BITHAWK_API_KEY` hợp lệ trong `backend/.env`; thiếu key hoặc BitHawk lỗi thì câu hỏi bị chặn, không gửi trả lời không bảo vệ. Khi bật, prompt gửi cho AI cũng không còn chứa dữ liệu nội bộ.
 
 ```mermaid
 flowchart LR

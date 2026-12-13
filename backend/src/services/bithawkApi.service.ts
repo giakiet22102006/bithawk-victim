@@ -65,18 +65,25 @@ export function createBitHawkApiClient({
   const sessions = new Map<string, string>();
 
   async function post<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetchFn(`${cleanBase}/api/v1${path}`, {
-      method: 'POST',
-      headers: {
-        'x-api-key': cleanKey,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    let res: Response;
+    let raw: string;
+    try {
+      res = await fetchFn(`${cleanBase}/api/v1${path}`, {
+        method: 'POST',
+        headers: {
+          'x-api-key': cleanKey,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      raw = await res.text();
+    } catch (err) {
+      // Status 0: no answer at all (server down, bad URL or timeout).
+      throw new BitHawkApiError(0, 'unreachable', String(err));
+    }
 
     const requestId = res.headers.get('request-id') ?? undefined;
-    const raw = await res.text();
     let parsed: unknown = null;
     try {
       parsed = raw ? JSON.parse(raw) : null;
@@ -93,6 +100,9 @@ export function createBitHawkApiClient({
         requestId,
       );
     }
+
+    // A wrong BITHAWK_URL can answer 200 with a web page.
+    if (parsed === null) throw new BitHawkApiError(502, 'invalid_response', 'BitHawk API did not return JSON', requestId);
 
     return parsed as T;
   }

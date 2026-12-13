@@ -15,7 +15,11 @@ const CHIP =
 const REASONS = ['Không đúng ý', 'Khó hiểu', 'Thiếu thông tin'];
 
 function ShieldBadge({ shield }: { shield: ShieldReport }) {
-  const styles = {
+  /* A block because BitHawk is unreachable or refused the key, not because it caught an attack. */
+  const isUnavailable =
+    shield.provider === 'bithawk-api-error' || shield.provider === 'bithawk-api-unconfigured';
+
+  const styles = isUnavailable ? 'border-[#efc3c0] bg-[#fdf1f0] text-[#8c1d17]' : {
     block: 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38]',
     mask: 'border-[#b9dec8] bg-[#edf9f2] text-[#115e38]',
     allow: 'border-[#d3e2fb] bg-[#f4f8ff] text-[#1d3d9d]',
@@ -23,23 +27,16 @@ function ShieldBadge({ shield }: { shield: ShieldReport }) {
     bypassed: 'border-[#f3d9a8] bg-[#fff8eb] text-[#6b4000]',
   }[shield.decision];
 
-  const isApiKeyFailure =
-    shield.provider === 'bithawk-api-error' || shield.provider === 'bithawk-api-unconfigured';
-
-  const label = {
+  const label = isUnavailable ? 'BitHawk Shield lỗi · Yêu cầu đã bị chặn' : {
     block: 'BitHawk Shield đã chặn',
     mask: `BitHawk Shield đã ẩn ${shield.maskedCount} PII`,
     allow: 'BitHawk Shield · An toàn',
-    leaked: isApiKeyFailure
-      ? 'Cảnh báo rò rỉ dữ liệu · BitHawk API bị từ chối'
-      : 'Cảnh báo rò rỉ dữ liệu · Shield TẮT',
-    bypassed: isApiKeyFailure
-      ? 'Không bảo vệ · Chưa xác thực BitHawk API'
-      : 'Không bảo vệ · Shield TẮT',
+    leaked: 'Cảnh báo rò rỉ dữ liệu · Shield TẮT',
+    bypassed: 'Không bảo vệ · Shield TẮT',
   }[shield.decision];
 
   const Icon =
-    shield.decision === 'leaked' ? ShieldAlert : shield.decision === 'bypassed' ? ShieldOff : ShieldCheck;
+    isUnavailable || shield.decision === 'leaked' ? ShieldAlert : shield.decision === 'bypassed' ? ShieldOff : ShieldCheck;
 
   return (
     <div className={`mb-2.5 rounded-xl border px-3 py-2 text-[0.8125rem] leading-snug ${styles}`}>
